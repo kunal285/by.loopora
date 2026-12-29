@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Public read on active products; admin-only writes
+    match /products/{productId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public read on active categories; admin-only writes
+    match /categories/{categoryId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public read on storefront settings; admin-only writes
+    match /siteSettings/{docId} {
+      allow read: if docId == 'storefront' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Sensitive collections: strictly admin-only from client SDK
+    // Public submissions go through validated Node.js API routes (/api/orders, /api/custom-orders, /api/newsletter)
+    match /orders/{orderId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /customOrders/{requestId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /newsletterSubscribers/{subscriberId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
