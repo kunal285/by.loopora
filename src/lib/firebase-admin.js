@@ -18,44 +18,62 @@ function initAdminApp() {
     return null;
   }
 
-  if (globalForFirebase.__looporaAdminApp) {
-    return globalForFirebase.__looporaAdminApp;
+  try {
+    if (globalForFirebase.__looporaAdminApp) {
+      return globalForFirebase.__looporaAdminApp;
+    }
+
+    const existingApps = getApps();
+    if (existingApps.length > 0) {
+      globalForFirebase.__looporaAdminApp = existingApps[0];
+      return existingApps[0];
+    }
+
+    const rawKey = process.env.FIREBASE_PRIVATE_KEY.replace(/^["']|["']$/g, "");
+    const privateKey = rawKey.replace(/\\n/g, "\n");
+
+    const adminApp = initializeApp({
+      credential: cert({
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        privateKey,
+      }),
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    });
+
+    globalForFirebase.__looporaAdminApp = adminApp;
+    return adminApp;
+  } catch (err) {
+    console.error("Firebase Admin initialization error:", err?.message || err);
+    return null;
   }
-
-  const existingApps = getApps();
-  if (existingApps.length > 0) {
-    globalForFirebase.__looporaAdminApp = existingApps[0];
-    return existingApps[0];
-  }
-
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n");
-
-  const adminApp = initializeApp({
-    credential: cert({
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey,
-    }),
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-  });
-
-  globalForFirebase.__looporaAdminApp = adminApp;
-  return adminApp;
 }
 
 export function getAdminAuth() {
-  const app = initAdminApp();
-  return app ? getAuth(app) : null;
+  try {
+    const app = initAdminApp();
+    return app ? getAuth(app) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function getAdminDb() {
-  const app = initAdminApp();
-  return app ? getFirestore(app) : null;
+  try {
+    const app = initAdminApp();
+    return app ? getFirestore(app) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function getAdminStorage() {
-  const app = initAdminApp();
-  return app ? getStorage(app) : null;
+  try {
+    const app = initAdminApp();
+    return app ? getStorage(app) : null;
+  } catch {
+    return null;
+  }
 }
 
 export const adminAuth = getAdminAuth();

@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { Playfair_Display, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
@@ -22,16 +20,21 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const socialImagePath = fs.existsSync(
-  path.join(process.cwd(), "public/brand/logo-social.jpg")
-)
-  ? "/brand/logo-social.jpg"
-  : "/brand/logo.png";
+function getMetadataBase() {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.URL ||
+    "http://localhost:3000";
+  try {
+    const normalized = raw.startsWith("http") ? raw : `https://${raw}`;
+    return new URL(normalized);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
 
 export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
+  metadataBase: getMetadataBase(),
   title: {
     default: "by.loopora — Small-Batch Handmade Craft",
     template: "%s · by.loopora",
@@ -44,14 +47,14 @@ export const metadata = {
     title: "by.loopora — Small-Batch Handmade Craft",
     description:
       "Tactile, slow-made crochet and fiber keepsakes crafted loop by loop in warm earth tones.",
-    images: [{ url: socialImagePath, alt: "by.loopora logo" }],
+    images: [{ url: "/brand/logo-social.jpg", alt: "by.loopora logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "by.loopora — Small-Batch Handmade Craft",
     description:
       "Tactile, slow-made crochet and fiber keepsakes crafted loop by loop in warm earth tones.",
-    images: [socialImagePath],
+    images: ["/brand/logo-social.jpg"],
   },
 };
 
