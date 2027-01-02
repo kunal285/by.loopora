@@ -1,8 +1,9 @@
+import { createRequire } from "node:module";
 import { initializeApp, getApps, cert } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 
+const require = createRequire(import.meta.url);
 const globalForFirebase = globalThis;
 
 export function isFirebaseAdminConfigured() {
@@ -86,8 +87,11 @@ function initAdminApp() {
 export function getAdminAuth() {
   try {
     const app = initAdminApp();
-    return app ? getAuth(app) : null;
-  } catch {
+    if (!app) return null;
+    const { getAuth } = require("firebase-admin/auth");
+    return getAuth(app);
+  } catch (err) {
+    console.error("Firebase Admin Auth load error:", err?.message || err);
     return null;
   }
 }
