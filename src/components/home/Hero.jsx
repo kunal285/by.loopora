@@ -12,7 +12,7 @@ export default function Hero({ settings, slides = [] }) {
 
   return (
     <section className="bg-[#F7F2EA]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-24 lg:px-8">
+      <div className="mx-auto max-w-[1380px] px-5 py-16 md:px-10 md:py-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Editorial Copy on Warm Alabaster */}
           <div className="space-y-6 lg:col-span-6">

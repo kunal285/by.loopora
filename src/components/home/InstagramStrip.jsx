@@ -18,36 +18,22 @@ const STUDIO_PREVIEW_TILES = [
 
 export default function InstagramStrip({ settings }) {
   const handle = settings?.instagramHandle || "by.loopora";
-  const profileUrl = buildInstagramProfileUrl(handle);
+  const cleanHandle = handle.replace(/^@/, "");
+  const profileUrl = buildInstagramProfileUrl(cleanHandle);
   const configured = Array.isArray(settings?.instagramGallery)
     ? settings.instagramGallery.slice(0, 6)
     : [];
   const tiles = configured.length > 0 ? configured : STUDIO_PREVIEW_TILES;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
-      <Reveal className="mb-12 flex flex-col items-start justify-between gap-6 border-b border-[#E3D8C8] pb-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#675950]">
-            Studio Journal
-          </p>
-          <h2 className="mt-2 font-serif text-4xl font-normal tracking-[-0.02em] text-[#2A1F1B] md:text-5xl">
-            @{handle.replace(/^@/, "")}
-          </h2>
-        </div>
-        <a
-          href={profileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2.5 rounded-full bg-[#2A1F1B] px-7 py-3.5 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F2EA] transition-colors hover:bg-[#3f2f29]"
-        >
-          <InstagramIcon className="h-4 w-4" />
-          <span>Follow @{handle.replace(/^@/, "")}</span>
-          <ArrowRight
-            className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-            strokeWidth={1.6}
-          />
-        </a>
+    <section className="mx-auto max-w-[1380px] px-5 py-16 md:px-10 md:py-24">
+      <Reveal className="mb-12 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#675950]">
+          Studio Journal
+        </p>
+        <h2 className="mt-2 font-serif text-4xl font-normal tracking-[-0.02em] text-[#2A1F1B] md:text-5xl">
+          @{cleanHandle}
+        </h2>
       </Reveal>
 
       <StaggerGroup
@@ -64,7 +50,7 @@ export default function InstagramStrip({ settings }) {
             >
               <Image
                 src={tile.imageUrl}
-                alt={tile.caption || `@${handle} studio post`}
+                alt={tile.caption || `@${cleanHandle} studio post`}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -79,6 +65,22 @@ export default function InstagramStrip({ settings }) {
           </StaggerItem>
         ))}
       </StaggerGroup>
+
+      <div className="mt-12 flex justify-center">
+        <a
+          href={profileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#2A1F1B] px-8 py-3.5 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F2EA] transition-colors hover:bg-[#3f2f29]"
+        >
+          <InstagramIcon className="h-4 w-4" />
+          <span>Follow @{cleanHandle} on Instagram</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+            strokeWidth={1.6}
+          />
+        </a>
+      </div>
     </section>
   );
 }

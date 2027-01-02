@@ -54,11 +54,11 @@ export default function Footer({ settings }) {
   };
 
   return (
-    <footer className="bg-espresso text-cream">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Reveal className="grid grid-cols-1 gap-12 md:grid-cols-12">
-          {/* Brand Column */}
-          <div className="space-y-4 md:col-span-4">
+    <footer className="bg-[#2A1F1B] text-[#F7F2EA]">
+      <div className="mx-auto max-w-[1380px] px-5 py-16 md:px-10 md:py-20">
+        <Reveal className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          {/* Column 1: Brand & Bio */}
+          <div className="space-y-4">
             <BrandLogo
               variant="lockup"
               size="lg"
@@ -66,17 +66,94 @@ export default function Footer({ settings }) {
               brandName={brandName}
               subtext="crochet blooms"
             />
-            <p className="max-w-xs text-[14px] leading-relaxed text-cream/75">
+            <p className="max-w-xs text-[14px] leading-relaxed text-[#F7F2EA]/75">
               Small-batch handmade crochet blooms and custom flower arrangements
               crafted loop by loop in soft cotton yarn.
             </p>
-            <div className="flex items-center gap-3 pt-2">
+          </div>
+
+          {/* Column 2: Quick Links */}
+          <div className="space-y-3">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7F2EA]/60">
+              Quick Links
+            </p>
+            <ul className="space-y-2.5 text-[14px] text-[#F7F2EA]/85">
+              <li>
+                <Link href="/" className="transition-colors hover:text-[#F7F2EA]">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop" className="transition-colors hover:text-[#F7F2EA]">
+                  Shop All Blooms
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=crochet-pots"
+                  className="transition-colors hover:text-[#F7F2EA]"
+                >
+                  Crochet Pots
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=single-stems"
+                  className="transition-colors hover:text-[#F7F2EA]"
+                >
+                  Single Stems
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Care & Custom Orders */}
+          <div className="space-y-3">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7F2EA]/60">
+              Care & Custom
+            </p>
+            <ul className="space-y-2.5 text-[14px] text-[#F7F2EA]/85">
+              <li>
+                <Link href="/custom" className="transition-colors hover:text-[#F7F2EA]">
+                  Custom Bouquets
+                </Link>
+              </li>
+              <li>
+                <Link href="/story" className="transition-colors hover:text-[#F7F2EA]">
+                  Our Story
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/story#care"
+                  className="transition-colors hover:text-[#F7F2EA]"
+                >
+                  Yarn Care Guide
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/story#lead-times"
+                  className="transition-colors hover:text-[#F7F2EA]"
+                >
+                  Shipping & Lead Times
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Contact / WhatsApp & Newsletter */}
+          <div className="space-y-4">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#F7F2EA]/60">
+              Contact & Updates
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="inline-flex items-center gap-2 rounded-full border border-cream/25 px-3.5 py-1.5 text-[13px] text-cream transition-colors hover:bg-cream/10"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#F7F2EA]/25 px-3.5 py-1.5 text-[13px] text-[#F7F2EA] transition-colors hover:bg-[#F7F2EA]/10"
               >
                 <InstagramIcon className="h-4 w-4" />
                 @{instagramHandle.replace(/^@/, "")}
@@ -86,96 +163,12 @@ export default function Footer({ settings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="inline-flex items-center gap-2 rounded-full border border-cream/25 px-3.5 py-1.5 text-[13px] text-cream transition-colors hover:bg-cream/10"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#F7F2EA]/25 px-3.5 py-1.5 text-[13px] text-[#F7F2EA] transition-colors hover:bg-[#F7F2EA]/10"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
                 WhatsApp
               </a>
             </div>
-          </div>
-
-          {/* Shop Links */}
-          <div className="space-y-3 md:col-span-2">
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-cream/60">
-              Shop
-            </p>
-            <ul className="space-y-2.5 text-[14px] text-cream/85">
-              <li>
-                <Link href="/shop" className="transition-colors hover:text-cream">
-                  All Pieces
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?status=ready-to-ship"
-                  className="transition-colors hover:text-cream"
-                >
-                  Ready to Ship
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?status=made-to-order"
-                  className="transition-colors hover:text-cream"
-                >
-                  Made to Order
-                </Link>
-              </li>
-              <li>
-                <Link href="/custom" className="transition-colors hover:text-cream">
-                  Custom Requests
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div className="space-y-3 md:col-span-2">
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-cream/60">
-              Studio
-            </p>
-            <ul className="space-y-2.5 text-[14px] text-cream/85">
-              <li>
-                <Link href="/story" className="transition-colors hover:text-cream">
-                  Behind the Craft
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/story#care"
-                  className="transition-colors hover:text-cream"
-                >
-                  Care & Washing
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/story#lead-times"
-                  className="transition-colors hover:text-cream"
-                >
-                  Lead Times
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/checkout"
-                  className="transition-colors hover:text-cream"
-                >
-                  Your Bag
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div className="space-y-3 md:col-span-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-cream/60">
-              Studio Notes
-            </p>
-            <p className="text-[14px] leading-relaxed text-cream/80">
-              Early access to small-batch drops, seasonal colorways, and studio
-              restocks.
-            </p>
             <form onSubmit={handleSubscribe} className="mt-3 flex gap-2">
               <input
                 type="text"

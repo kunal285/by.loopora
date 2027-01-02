@@ -75,7 +75,3 @@ export function getAdminStorage() {
     return null;
   }
 }
-
-export const adminAuth = getAdminAuth();
-export const adminDb = getAdminDb();
-export const adminStorage = getAdminStorage();

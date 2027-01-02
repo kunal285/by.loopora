@@ -2,9 +2,17 @@ import { getActiveProducts } from "@/lib/storefront-data";
 
 export const dynamic = "force-dynamic";
 
+function getSiteUrl() {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    "http://localhost:3000";
+  return raw.startsWith("http") ? raw : `https://${raw}`;
+}
+
 export default async function sitemap() {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const baseUrl = getSiteUrl().replace(/\/+$/, "");
 
   const staticRoutes = ["", "/shop", "/custom", "/story", "/checkout"].map(
     (route) => ({

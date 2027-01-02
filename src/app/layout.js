@@ -23,6 +23,8 @@ const dmSans = DM_Sans({
 function getMetadataBase() {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
     process.env.URL ||
     "http://localhost:3000";
   try {

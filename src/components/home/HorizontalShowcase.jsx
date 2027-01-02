@@ -30,7 +30,7 @@ export default function HorizontalShowcase({
       {/* Desktop: Pinned horizontal scroll showcase */}
       <div className="hidden md:block md:h-[220vh]">
         <div className="sticky top-20 flex h-[calc(100vh-5rem)] flex-col justify-center overflow-hidden">
-          <div className="mx-auto mb-10 flex w-full max-w-7xl items-end justify-between px-6 lg:px-8">
+          <div className="mx-auto mb-10 flex w-full max-w-[1380px] items-end justify-between px-5 md:px-10">
             <Reveal>
               <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#675950]">
                 Signature Gallery
@@ -51,7 +51,7 @@ export default function HorizontalShowcase({
             </Link>
           </div>
 
-          <div className="pl-6 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+          <div className="pl-5 md:pl-[max(2.5rem,calc((100vw-1380px)/2+2.5rem))]">
             <motion.div
               style={{ x }}
               className="flex w-max gap-8 pr-16 will-change-transform"

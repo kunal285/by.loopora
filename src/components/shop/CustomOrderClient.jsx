@@ -3,12 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ImagePlus, MessageCircle, Send, X } from "lucide-react";
+import { Flower2, ImagePlus, MessageCircle, Send, X } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { Input, Textarea } from "@/components/ui/Input";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import { ARTISAN_EASE, DURATION } from "@/lib/motion-config";
 import { buildWhatsAppUrl } from "@/lib/utils";
+
+const LABEL_CLASS =
+  "block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#4A3B34]";
+const INPUT_CLASS =
+  "w-full rounded-xl border border-[#DFD3C3] bg-white/90 px-4 py-3 text-[15px] text-[#2A1F1B] placeholder:text-[#6B5B51]/50 transition-colors focus:border-[#C06C52] focus:outline-none focus:ring-2 focus:ring-[#C06C52]/15";
 
 export default function CustomOrderClient({ settings }) {
   const [name, setName] = useState("");
@@ -100,7 +104,7 @@ export default function CustomOrderClient({ settings }) {
     );
 
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-8 text-center md:p-12">
+      <div className="mx-auto max-w-[560px] rounded-3xl border border-[#E3D8C8] bg-[#FAF6F0]/95 p-8 text-center shadow-[0_20px_60px_-20px_rgba(42,31,27,0.12)] backdrop-blur-sm md:p-10">
         <StaggerGroup immediate stagger={0.08} className="space-y-5">
           <StaggerItem>
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage-soft text-sage-dark">
@@ -124,15 +128,15 @@ export default function CustomOrderClient({ settings }) {
             </div>
           </StaggerItem>
           <StaggerItem>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6B5B51]">
               Request Received · {submittedRequest.requestNumber}
             </p>
-            <h2 className="mt-2 font-serif text-[32px] font-medium text-espresso">
+            <h2 className="mt-2 font-serif text-[32px] font-medium text-[#2A1F1B]">
               We&apos;ve saved your custom brief
             </h2>
           </StaggerItem>
           <StaggerItem>
-            <p className="text-[15px] leading-relaxed text-muted">
+            <p className="text-[15px] leading-relaxed text-[#6B5B51]">
               Our studio reviews bespoke requests within 24–48 hours and will
               follow up with yarn swatches, exact pricing, and lead time.
             </p>
@@ -143,7 +147,7 @@ export default function CustomOrderClient({ settings }) {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta-dark px-7 py-3.5 text-[14px] font-medium text-cream transition-colors hover:bg-[#91432c]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#1E3A2F] px-7 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#172d24]"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
                 Share on WhatsApp
@@ -158,10 +162,13 @@ export default function CustomOrderClient({ settings }) {
     );
   }
 
+  // Always show 3 clean preview slots beside the "+ Add photo" button (or 4 uploaded photos)
+  const emptyPlaceholderCount = Math.max(0, 3 - referenceImageUrls.length);
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-line bg-surface p-6 sm:p-10"
+      className="mx-auto max-w-[560px] space-y-5 rounded-3xl border border-[#E3D8C8] bg-[#FAF6F0]/95 p-7 shadow-[0_20px_60px_-20px_rgba(42,31,27,0.12)] backdrop-blur-sm md:p-10"
     >
       <input
         type="text"
@@ -174,67 +181,99 @@ export default function CustomOrderClient({ settings }) {
       />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Input
-          id="req-name"
-          label="Your Name"
+        <div className="space-y-1.5">
+          <label htmlFor="req-name" className={LABEL_CLASS}>
+            Your Name
+          </label>
+          <input
+            id="req-name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Meera Nair"
+            className={INPUT_CLASS}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="req-contact" className={LABEL_CLASS}>
+            Email, WhatsApp, or IG Handle
+          </label>
+          <input
+            id="req-contact"
+            required
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            placeholder="@meera or email"
+            className={INPUT_CLASS}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="req-colors" className={LABEL_CLASS}>
+          Preferred Color Palette
+        </label>
+        <input
+          id="req-colors"
           required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Meera Nair"
-        />
-        <Input
-          id="req-contact"
-          label="Email, WhatsApp, or IG Handle"
-          required
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
-          placeholder="@meera or meera@example.com"
+          value={preferredColors}
+          onChange={(e) => setPreferredColors(e.target.value)}
+          placeholder="e.g., Warm terracotta, cream, and dried sage trim"
+          className={INPUT_CLASS}
         />
       </div>
 
-      <Input
-        id="req-colors"
-        label="Preferred Color Palette"
-        required
-        value={preferredColors}
-        onChange={(e) => setPreferredColors(e.target.value)}
-        placeholder="e.g., Warm terracotta, cream, and dried sage trim"
-      />
-
-      <Textarea
-        id="req-notes"
-        label="Bloom Style, Bouquet Size & Details"
-        required
-        rows={4}
-        value={sizeOrNotes}
-        onChange={(e) => setSizeOrNotes(e.target.value)}
-        placeholder="Describe your flower pot or bouquet idea, stem count, wrapping style, or gifting occasion..."
-      />
+      <div className="space-y-1.5">
+        <label htmlFor="req-notes" className={LABEL_CLASS}>
+          Bloom Style, Bouquet Size & Details
+        </label>
+        <textarea
+          id="req-notes"
+          required
+          rows={4}
+          value={sizeOrNotes}
+          onChange={(e) => setSizeOrNotes(e.target.value)}
+          placeholder="Describe your flower pot or bouquet idea, stem count, wrapping style, or gifting occasion..."
+          className={`${INPUT_CLASS} resize-y`}
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Input
-          id="req-budget"
-          label="Approximate Budget (Optional)"
-          value={budgetRange}
-          onChange={(e) => setBudgetRange(e.target.value)}
-          placeholder="e.g., ₹1,500 – ₹3,000"
-        />
-        <Input
-          id="req-date"
-          label="Target Date (Optional)"
-          value={targetDate}
-          onChange={(e) => setTargetDate(e.target.value)}
-          placeholder="e.g., Mid-next month"
-        />
+        <div className="space-y-1.5">
+          <label htmlFor="req-budget" className={LABEL_CLASS}>
+            Approximate Budget (Optional)
+          </label>
+          <input
+            id="req-budget"
+            value={budgetRange}
+            onChange={(e) => setBudgetRange(e.target.value)}
+            placeholder="e.g., ₹500 – ₹1,500"
+            className={INPUT_CLASS}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="req-date" className={LABEL_CLASS}>
+            Target Date (Optional)
+          </label>
+          <input
+            id="req-date"
+            value={targetDate}
+            onChange={(e) => setTargetDate(e.target.value)}
+            placeholder="e.g., Mid-next month"
+            className={INPUT_CLASS}
+          />
+        </div>
       </div>
 
-      {/* Reference Image Upload */}
-      <div className="space-y-3">
-        <label className="block text-[12px] font-medium uppercase tracking-[0.08em] text-muted">
+      {/* Reference Photo Slots */}
+      <div className="space-y-2.5 pt-1">
+        <label className={LABEL_CLASS}>
           Reference Photos (Optional, up to 4)
         </label>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-4 gap-3">
           <AnimatePresence>
             {referenceImageUrls.map((url, idx) => (
               <motion.div
@@ -243,13 +282,13 @@ export default function CustomOrderClient({ settings }) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: DURATION.fast, ease: ARTISAN_EASE }}
-                className="relative h-20 w-20 overflow-hidden rounded-xl border border-line bg-sand"
+                className="relative aspect-square overflow-hidden rounded-xl border border-[#E3D8C8] bg-[#EFE6D8]"
               >
                 <Image
                   src={url}
                   alt={`Reference ${idx + 1}`}
                   fill
-                  sizes="80px"
+                  sizes="110px"
                   className="object-cover"
                 />
                 <button
@@ -260,7 +299,7 @@ export default function CustomOrderClient({ settings }) {
                     )
                   }
                   aria-label="Remove reference image"
-                  className="absolute right-1 top-1 rounded-full bg-espresso/80 p-1 text-cream cursor-pointer"
+                  className="absolute right-1.5 top-1.5 rounded-full bg-[#2A1F1B]/80 p-1 text-[#F7F2EA] cursor-pointer"
                 >
                   <X className="h-3 w-3" strokeWidth={2} />
                 </button>
@@ -269,9 +308,9 @@ export default function CustomOrderClient({ settings }) {
           </AnimatePresence>
 
           {referenceImageUrls.length < 4 && (
-            <label className="flex h-20 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line bg-cream text-[12px] text-muted transition-colors hover:border-espresso hover:text-espresso">
+            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C9B8A3] bg-white/75 text-center text-[11px] font-medium text-[#6B5B51] transition-colors hover:border-[#C06C52] hover:text-[#2A1F1B]">
               <ImagePlus className="h-4 w-4" strokeWidth={1.5} />
-              <span>{uploading ? "Uploading..." : "Add photo"}</span>
+              <span>{uploading ? "Uploading..." : "+ Add photo"}</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif"
@@ -281,6 +320,16 @@ export default function CustomOrderClient({ settings }) {
               />
             </label>
           )}
+
+          {Array.from({ length: emptyPlaceholderCount }).map((_, idx) => (
+            <div
+              key={`placeholder-${idx}`}
+              aria-hidden="true"
+              className="flex aspect-square items-center justify-center rounded-xl border border-[#E3D8C8] bg-[#F4EFE6]/70 text-[#B8A896]"
+            >
+              <Flower2 className="h-4 w-4" strokeWidth={1.3} />
+            </div>
+          ))}
         </div>
       </div>
 
@@ -292,22 +341,21 @@ export default function CustomOrderClient({ settings }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: DURATION.fast, ease: ARTISAN_EASE }}
-            className="text-[14px] text-terracotta-dark"
+            className="text-[14px] text-[#9E4B33]"
           >
             {error}
           </motion.p>
         )}
       </AnimatePresence>
 
-      <Button
+      <button
         type="submit"
         disabled={submitting || uploading}
-        variant="primary"
-        className="w-full"
+        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#B55B40] py-3.5 text-[14px] font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#9E4B33] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        <Send className="h-4 w-4" strokeWidth={1.5} />
+        <Send className="h-4 w-4" strokeWidth={1.6} />
         {submitting ? "Submitting Request..." : "Submit Custom Request"}
-      </Button>
+      </button>
     </form>
   );
 }

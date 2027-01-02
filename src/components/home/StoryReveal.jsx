@@ -29,17 +29,17 @@ export default function StoryReveal({ text = DEFAULT_STATEMENT }) {
     <section
       ref={containerRef}
       aria-label="by.loopora craft philosophy"
-      className="w-full bg-[#2A1F1B] px-4 py-24 text-[#F7F2EA] sm:px-6 md:py-32 lg:px-8"
+      className="w-full bg-[#2A1F1B] px-5 py-20 text-[#F7F2EA] md:px-10 md:py-28"
     >
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex items-center gap-4">
+      <div className="mx-auto max-w-4xl text-center">
+        <div className="mb-8 flex flex-col items-center justify-center gap-3">
           <BrandLogo variant="mark" size="md" tone="light" href={null} />
           <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#C86D51]">
             The Loopora Promise
           </span>
         </div>
 
-        <p className="font-serif text-[28px] font-normal leading-[1.3] tracking-[-0.02em] text-[#F7F2EA] sm:text-[38px] md:text-[48px]">
+        <p className="font-serif text-[28px] font-normal leading-[1.32] tracking-[-0.02em] text-[#F7F2EA] sm:text-[38px] md:text-[46px]">
           {words.map((word, idx) => {
             const start = idx / words.length;
             const end = Math.min(1, start + 1 / words.length);

@@ -564,7 +564,7 @@ export default function CheckoutClient({ settings }) {
       </form>
 
       {/* Bag Summary */}
-      <aside className="lg:col-span-5">
+      <aside className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
         <div className="space-y-5 rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-line pb-4">
             <h2 className="font-serif text-[22px] font-medium text-espresso">

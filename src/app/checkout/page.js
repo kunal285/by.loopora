@@ -18,7 +18,7 @@ export default async function CheckoutPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+    <div className="mx-auto max-w-[1380px] px-5 py-14 md:px-10 md:py-20">
       <div className="mb-10 space-y-2">
         <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
           Studio Checkout

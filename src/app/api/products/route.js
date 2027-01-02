@@ -39,8 +39,14 @@ export async function GET(request) {
       .map(serializeFirestoreDoc)
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-    return NextResponse.json({ products });
+    return NextResponse.json({
+      products: products.length > 0 ? products : LOCAL_PRODUCTS,
+    });
   } catch {
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get("all") !== "1") {
+      return NextResponse.json({ products: LOCAL_PRODUCTS });
+    }
     return NextResponse.json(
       { error: "Failed to load products." },
       { status: 500 }

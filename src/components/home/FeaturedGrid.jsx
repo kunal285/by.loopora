@@ -24,7 +24,7 @@ export default function FeaturedGrid({ products = [], currencySymbol = "₹" }) 
   }, [products, activeTab]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section className="mx-auto max-w-[1380px] px-5 py-16 md:px-10 md:py-24">
       <Reveal className="mb-10 flex flex-col items-start justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">

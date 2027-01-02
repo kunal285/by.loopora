@@ -50,7 +50,7 @@ export default async function ShopPage({ searchParams }) {
   const initialQuery = typeof params?.q === "string" ? params.q : "";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+    <div className="mx-auto max-w-[1380px] px-5 py-14 md:px-10 md:py-20">
       <div className="mb-10 max-w-2xl space-y-3">
         <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
           Small-Batch Catalog

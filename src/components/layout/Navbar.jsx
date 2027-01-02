@@ -79,11 +79,11 @@ export default function Navbar({ brandName = "loopora" }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 pb-1 pointer-events-none">
+    <header className="sticky top-3 z-50 mx-3 md:mx-6 pointer-events-none">
       <div
         className={[
-          "pointer-events-auto relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 overflow-hidden rounded-full border border-[#E3D8C8] px-4 sm:h-16 sm:px-6 backdrop-blur-lg transition-colors duration-300",
-          scrolled ? "bg-[#F7F2EA]/92" : "bg-[#F7F2EA]/80",
+          "pointer-events-auto relative mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 overflow-hidden rounded-full border border-[#E3D8C8] px-5 md:px-6 backdrop-blur-lg transition-colors duration-300",
+          scrolled ? "bg-[#F7F2EA]/92" : "bg-[#F7F2EA]/85",
         ].join(" ")}
       >
         {/* Left: Brand Logo Lockup */}
