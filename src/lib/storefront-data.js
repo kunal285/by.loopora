@@ -1,5 +1,4 @@
 import { getAdminDb } from "@/lib/firebase-admin";
-import { LOCAL_CATEGORIES, LOCAL_PRODUCTS } from "@/lib/local-catalog";
 import { serializeFirestoreDoc } from "@/lib/utils";
 
 export const DEFAULT_SITE_SETTINGS = {
@@ -38,7 +37,8 @@ export async function getSiteSettings() {
       ...DEFAULT_SITE_SETTINGS,
       ...serializeFirestoreDoc(snap),
     };
-  } catch {
+  } catch (err) {
+    console.error("getSiteSettings error:", err?.message || err);
     return DEFAULT_SITE_SETTINGS;
   }
 }
@@ -46,31 +46,28 @@ export async function getSiteSettings() {
 export async function getActiveCategories() {
   try {
     const db = getAdminDb();
-    if (!db) return LOCAL_CATEGORIES;
+    if (!db) return [];
 
     const snap = await db
       .collection("categories")
       .where("active", "==", true)
       .get();
 
-    if (snap.empty) return LOCAL_CATEGORIES;
+    if (snap.empty) return [];
 
     return snap.docs
       .map(serializeFirestoreDoc)
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-  } catch {
-    return LOCAL_CATEGORIES;
+  } catch (err) {
+    console.error("getActiveCategories error:", err?.message || err);
+    return [];
   }
 }
 
 export async function getActiveProducts({ featuredOnly = false } = {}) {
   try {
     const db = getAdminDb();
-    if (!db) {
-      return featuredOnly
-        ? LOCAL_PRODUCTS.filter((p) => p.featured)
-        : LOCAL_PRODUCTS;
-    }
+    if (!db) return [];
 
     let query = db.collection("products").where("active", "==", true);
     if (featuredOnly) {
@@ -78,28 +75,21 @@ export async function getActiveProducts({ featuredOnly = false } = {}) {
     }
 
     const snap = await query.get();
-    if (snap.empty) {
-      return featuredOnly
-        ? LOCAL_PRODUCTS.filter((p) => p.featured)
-        : LOCAL_PRODUCTS;
-    }
+    if (snap.empty) return [];
 
     return snap.docs
       .map(serializeFirestoreDoc)
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  } catch {
-    return featuredOnly
-      ? LOCAL_PRODUCTS.filter((p) => p.featured)
-      : LOCAL_PRODUCTS;
+  } catch (err) {
+    console.error("getActiveProducts error:", err?.message || err);
+    return [];
   }
 }
 
 export async function getProductBySlug(slug) {
   try {
     const db = getAdminDb();
-    if (!db || !slug) {
-      return LOCAL_PRODUCTS.find((p) => p.slug === slug) || null;
-    }
+    if (!db || !slug) return null;
 
     const snap = await db
       .collection("products")
@@ -108,11 +98,10 @@ export async function getProductBySlug(slug) {
       .limit(1)
       .get();
 
-    if (snap.empty) {
-      return LOCAL_PRODUCTS.find((p) => p.slug === slug) || null;
-    }
+    if (snap.empty) return null;
     return serializeFirestoreDoc(snap.docs[0]);
-  } catch {
-    return LOCAL_PRODUCTS.find((p) => p.slug === slug) || null;
+  } catch (err) {
+    console.error("getProductBySlug error:", err?.message || err);
+    return null;
   }
 }

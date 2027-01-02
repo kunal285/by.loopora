@@ -179,7 +179,7 @@ export default function Navbar({ brandName = "loopora" }) {
                 whileTap={{ scale: TAP_SCALE }}
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search blooms"
-                className="rounded-full p-2 text-espresso hover:bg-sand cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-espresso hover:bg-sand cursor-pointer"
               >
                 <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </motion.button>
@@ -191,9 +191,12 @@ export default function Navbar({ brandName = "loopora" }) {
             whileTap={{ scale: TAP_SCALE }}
             onClick={openCart}
             aria-label={`Open shopping bag (${itemCount} items)`}
-            className="relative flex items-center gap-1.5 rounded-full px-2.5 py-2 text-espresso transition-colors hover:bg-sand cursor-pointer"
+            className="relative flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-2.5 text-espresso transition-colors hover:bg-sand cursor-pointer"
           >
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            <span aria-live="polite" className="sr-only">
+              {itemCount} {itemCount === 1 ? "item" : "items"} in bag
+            </span>
             <AnimatePresence mode="popLayout">
               {itemCount > 0 && (
                 <motion.span
@@ -202,6 +205,7 @@ export default function Navbar({ brandName = "loopora" }) {
                   animate={{ scale: [1, 1.25, 1] }}
                   exit={{ scale: 0.7, opacity: 0 }}
                   transition={{ duration: 0.3, ease: ARTISAN_EASE }}
+                  aria-hidden="true"
                   className="flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1.5 text-[10px] font-semibold tabular-nums text-cream"
                 >
                   {itemCount}
@@ -215,7 +219,7 @@ export default function Navbar({ brandName = "loopora" }) {
             whileTap={{ scale: TAP_SCALE }}
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="rounded-full p-2 text-espresso transition-colors hover:bg-sand cursor-pointer md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-sand cursor-pointer md:hidden"
           >
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </motion.button>

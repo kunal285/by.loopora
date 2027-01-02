@@ -4,6 +4,10 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
+export function cn(...classes) {
+  return classes.flat(Infinity).filter(Boolean).join(" ");
+}
+
 export function formatPrice(amount, currencySymbol = "₹") {
   const num = Number(amount) || 0;
   if (!currencySymbol || currencySymbol === "₹" || currencySymbol === "INR") {

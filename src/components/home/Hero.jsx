@@ -2,6 +2,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+function renderHeadline(raw) {
+  if (!raw || typeof raw !== "string") {
+    return (
+      <>
+        Forever <em className="italic text-[#A65138]">blooms</em>,
+        <br />
+        loop by <em className="italic text-[#C86D51]">loop.</em>
+      </>
+    );
+  }
+  const parts = raw.split(/(<em>.*?<\/em>)/gi).filter(Boolean);
+  return parts.map((part, idx) => {
+    const match = part.match(/^<em>(.*?)<\/em>$/i);
+    if (match) {
+      return (
+        <em key={idx} className="italic text-[#A65138]">
+          {match[1]}
+        </em>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export default function Hero({ settings, slides = [] }) {
   const imageUrl =
     settings?.heroImageUrl ||
@@ -17,13 +41,12 @@ export default function Hero({ settings, slides = [] }) {
           {/* Left Editorial Copy on Warm Alabaster */}
           <div className="space-y-6 lg:col-span-6">
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#675950]">
-              {settings?.heroEyebrow || "HANDMADE CROCHET BLOOMS"} · @BY.LOOPORA
+              {settings?.heroEyebrow || "HANDMADE CROCHET BLOOMS"} · @
+              {String(settings?.instagramHandle || "by.loopora").toUpperCase()}
             </p>
 
             <h1 className="font-serif text-5xl font-normal leading-[1.04] tracking-[-0.025em] text-[#2A1F1B] sm:text-6xl lg:text-[4.5rem]">
-              Forever <em className="italic text-[#A65138]">blooms</em>,
-              <br />
-              loop by <em className="italic text-[#C86D51]">loop.</em>
+              {renderHeadline(settings?.heroHeadline)}
             </h1>
 
             <p className="max-w-lg text-[15px] leading-[1.7] text-[#675950] md:text-[17px]">

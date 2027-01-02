@@ -8,6 +8,7 @@ import {
   calculateServerOrderPricing,
   formatShippingAddress,
   generateShortOrderId,
+  upsertCustomerRecord,
 } from "@/lib/order-helpers";
 import { formatPrice } from "@/lib/utils";
 
@@ -93,6 +94,16 @@ export async function POST(request) {
         updatedAt: FieldValue.serverTimestamp(),
       });
       internalId = docRef.id;
+      await upsertCustomerRecord(db, {
+        name: customer.name,
+        phone: customer.phone,
+        email: customer.email,
+        shippingAddress,
+        orderAmount: totalAmount,
+        incrementOrder: true,
+        incrementSpent: false,
+        source: "whatsapp",
+      });
     } else {
       addLocalOrder({ id: internalId, ...orderRecord });
     }

@@ -1,10 +1,12 @@
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { verifyAdminSession } from "@/lib/auth-server";
 import { getSiteSettings } from "@/lib/storefront-data";
 import { SectionBlockSkeleton } from "@/components/ui/Skeleton";
 
-const SettingsForm = dynamic(
+export const dynamic = "force-dynamic";
+
+const SettingsForm = nextDynamic(
   () => import("@/components/admin/SettingsForm"),
   { loading: () => <SectionBlockSkeleton heightClass="h-96" /> }
 );

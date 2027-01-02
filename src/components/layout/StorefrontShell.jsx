@@ -29,6 +29,8 @@ export default function StorefrontShell({ settings, children }) {
         <AnnouncementBar
           text={settings?.announcementText}
           enabled={settings?.announcementEnabled}
+          freeShippingThreshold={settings?.freeShippingThreshold}
+          currencySymbol={settings?.currencySymbol}
         />
         <Navbar brandName={settings?.brandName || "loopora"} />
         <main className="flex-1">{children}</main>

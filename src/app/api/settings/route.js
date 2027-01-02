@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireAdminApi } from "@/lib/auth-server";
@@ -51,6 +52,13 @@ export async function PATCH(request) {
         },
         { merge: true }
       );
+
+    revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/story");
+    revalidatePath("/shop");
+    revalidatePath("/custom");
+    revalidatePath("/admin/settings");
 
     const updated = await getSiteSettings();
     return NextResponse.json({ settings: updated });

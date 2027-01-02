@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import {
@@ -8,6 +8,9 @@ import {
   drawerRightVariants,
   modalVariants,
 } from "@/lib/motion-config";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function Modal({
   open,
@@ -17,19 +20,54 @@ export default function Modal({
   children,
   variant = "drawer",
 }) {
+  const panelRef = useRef(null);
+  const triggerRef = useRef(null);
+
   useEffect(() => {
     if (!open) return;
+    triggerRef.current = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Move initial focus inside dialog once mounted
+    const focusTimer = setTimeout(() => {
+      const firstFocusable = panelRef.current?.querySelector(FOCUSABLE_SELECTOR);
+      firstFocusable?.focus();
+    }, 30);
+
     const handleKey = (e) => {
-      if (e.key === "Escape") onClose?.();
+      if (e.key === "Escape") {
+        onClose?.();
+        return;
+      }
+
+      if (e.key === "Tab" && panelRef.current) {
+        const nodes = panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
+        if (!nodes.length) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKey);
 
     return () => {
+      clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKey);
+      if (
+        triggerRef.current &&
+        typeof triggerRef.current.focus === "function"
+      ) {
+        triggerRef.current.focus();
+      }
     };
   }, [open, onClose]);
 
@@ -50,6 +88,7 @@ export default function Modal({
 
           {variant === "drawer" ? (
             <motion.aside
+              ref={panelRef}
               key="modal-drawer"
               variants={drawerRightVariants}
               initial="hidden"
@@ -73,7 +112,7 @@ export default function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="rounded-full p-2 text-espresso transition-colors hover:bg-sand cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-sand cursor-pointer"
                 >
                   <X className="h-5 w-5" strokeWidth={1.5} />
                 </button>
@@ -82,6 +121,7 @@ export default function Modal({
             </motion.aside>
           ) : (
             <motion.div
+              ref={panelRef}
               key="modal-dialog"
               variants={modalVariants}
               initial="hidden"
@@ -105,7 +145,7 @@ export default function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="rounded-full p-2 text-espresso transition-colors hover:bg-sand cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-sand cursor-pointer"
                 >
                   <X className="h-5 w-5" strokeWidth={1.5} />
                 </button>

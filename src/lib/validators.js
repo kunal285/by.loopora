@@ -145,6 +145,14 @@ export const newsletterSchema = z.object({
   website: z.string().max(0).optional(), // Honeypot field
 });
 
+const imageUrlOrPathSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => val === "" || val.startsWith("/") || /^https?:\/\/.+/i.test(val),
+    "Must be a valid URL or relative path starting with /"
+  );
+
 export const siteSettingsSchema = z.object({
   brandName: z.string().trim().min(1).max(60).default("loopora"),
   announcementText: z.string().trim().max(240).default(""),
@@ -152,20 +160,23 @@ export const siteSettingsSchema = z.object({
   heroEyebrow: z.string().trim().max(120).default(""),
   heroHeadline: z.string().trim().max(200).default(""),
   heroSubtext: z.string().trim().max(500).default(""),
-  heroImageUrl: z.string().url().or(z.literal("")).optional().default(""),
+  heroImageUrl: imageUrlOrPathSchema.optional().default(""),
   storyTitle: z.string().trim().max(200).default(""),
   storyBody: z.string().trim().max(3000).default(""),
-  storyImageUrl: z.string().url().or(z.literal("")).optional().default(""),
+  storyImageUrl: imageUrlOrPathSchema.optional().default(""),
   whatsappNumber: z.string().trim().max(30).default(""),
   instagramHandle: z.string().trim().max(60).default("by.loopora"),
   currencyCode: z.string().trim().min(3).max(5).default("INR"),
   currencySymbol: z.string().trim().min(1).max(5).default("₹"),
-  freeShippingThreshold: z.coerce.number().min(0).default(1999),
+  freeShippingThreshold: z.coerce.number().min(0).default(499),
   standardShippingFee: z.coerce.number().min(0).default(120),
   instagramGallery: z
     .array(
       z.object({
-        imageUrl: z.string().url(),
+        imageUrl: imageUrlOrPathSchema.refine(
+          (val) => val.length > 0,
+          "Image URL is required"
+        ),
         postUrl: z.string().url().or(z.literal("")).optional().default(""),
         caption: z.string().max(200).optional().default(""),
       })

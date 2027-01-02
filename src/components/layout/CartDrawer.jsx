@@ -23,7 +23,7 @@ export default function CartDrawer({ settings }) {
   } = useCart();
 
   const currencySymbol = settings?.currencySymbol || "₹";
-  const freeThreshold = Number(settings?.freeShippingThreshold) || 1999;
+  const freeThreshold = Number(settings?.freeShippingThreshold) || 499;
   const standardFee = Number(settings?.standardShippingFee) || 120;
   const shippingFee = subtotal >= freeThreshold || subtotal === 0 ? 0 : standardFee;
   const totalAmount = subtotal + shippingFee;
@@ -35,8 +35,7 @@ export default function CartDrawer({ settings }) {
     "",
     ...items.map(
       (i, idx) =>
-        `${idx + 1}. ${i.title}${
-          i.selectedColor ? ` (${i.selectedColor})` : ""
+        `${idx + 1}. ${i.title}${i.selectedColor ? ` (${i.selectedColor})` : ""
         } — ${i.quantity} × ${formatPrice(
           i.price,
           currencySymbol
@@ -45,10 +44,9 @@ export default function CartDrawer({ settings }) {
     "",
     `Items: ${itemCount}`,
     `Subtotal: ${formatPrice(subtotal, currencySymbol)}`,
-    `Shipping: ${
-      shippingFee === 0
-        ? "Complimentary"
-        : formatPrice(shippingFee, currencySymbol)
+    `Shipping: ${shippingFee === 0
+      ? "Complimentary"
+      : formatPrice(shippingFee, currencySymbol)
     }`,
     `Total: ${formatPrice(totalAmount, currencySymbol)}`,
   ].join("\n");
@@ -102,9 +100,9 @@ export default function CartDrawer({ settings }) {
                 {remainingForFree === 0
                   ? "Complimentary shipping unlocked!"
                   : `Add ${formatPrice(
-                      remainingForFree,
-                      currencySymbol
-                    )} more for complimentary shipping.`}
+                    remainingForFree,
+                    currencySymbol
+                  )} more for complimentary shipping.`}
               </p>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sand">
                 <motion.div
@@ -171,19 +169,22 @@ export default function CartDrawer({ settings }) {
                       </div>
 
                       <div className="mt-3 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-full border border-line bg-surface">
+                        <div className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-surface">
                           <motion.button
                             type="button"
                             whileTap={{ scale: 0.9 }}
                             onClick={() =>
                               updateQuantity(item.key, item.quantity - 1)
                             }
-                            aria-label="Decrease quantity"
-                            className="rounded-l-full p-1.5 text-espresso hover:bg-sand cursor-pointer"
+                            aria-label={`Decrease quantity of ${item.title}`}
+                            className="flex h-11 w-11 items-center justify-center rounded-l-full text-espresso hover:bg-sand cursor-pointer"
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </motion.button>
-                          <span className="px-3 text-[13px] font-medium tabular-nums">
+                          <span
+                            aria-live="polite"
+                            className="min-w-[2rem] text-center text-[13px] font-medium tabular-nums"
+                          >
                             {item.quantity}
                           </span>
                           <motion.button
@@ -192,8 +193,8 @@ export default function CartDrawer({ settings }) {
                             onClick={() =>
                               updateQuantity(item.key, item.quantity + 1)
                             }
-                            aria-label="Increase quantity"
-                            className="rounded-r-full p-1.5 text-espresso hover:bg-sand cursor-pointer"
+                            aria-label={`Increase quantity of ${item.title}`}
+                            className="flex h-11 w-11 items-center justify-center rounded-r-full text-espresso hover:bg-sand cursor-pointer"
                           >
                             <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </motion.button>
@@ -204,7 +205,7 @@ export default function CartDrawer({ settings }) {
                           whileTap={{ scale: 0.9 }}
                           onClick={() => removeItem(item.key)}
                           aria-label={`Remove ${item.title}`}
-                          className="rounded-full p-1.5 text-muted transition-colors hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                          className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-sand hover:text-terracotta-dark cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </motion.button>

@@ -5,6 +5,8 @@ import MotionProvider from "@/components/motion/MotionProvider";
 import StorefrontShell from "@/components/layout/StorefrontShell";
 import { getSiteSettings } from "@/lib/storefront-data";
 
+export const dynamic = "force-dynamic";
+
 const playfair = Playfair_Display({
   subsets: ["latin"],
   style: ["normal", "italic"],

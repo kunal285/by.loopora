@@ -3,7 +3,15 @@ import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { isRazorpayConfigured, verifyRazorpaySignature } from "@/lib/payments";
-import { deductOrderInventory } from "@/lib/order-helpers";
+import {
+  deductOrderInventory,
+  upsertCustomerRecord,
+} from "@/lib/order-helpers";
+import { isEmailConfigured, sendEmail } from "@/lib/email";
+import {
+  buildAdminOrderAlertEmail,
+  buildOrderReceiptEmail,
+} from "@/lib/emailTemplates/orderReceipt";
 import { updateLocalOrder } from "@/lib/local-orders";
 import { formatZodError } from "@/lib/validators";
 
@@ -83,6 +91,8 @@ export async function POST(request) {
         await docRef.update({
           payment_status: "PAID",
           status: "PAID",
+          payment_verified: true,
+          paid_at: nowIso,
           razorpay_payment_id,
           inventory_deducted: true,
           updated_at: nowIso,
@@ -90,6 +100,75 @@ export async function POST(request) {
         });
         if (!existing.inventory_deducted) {
           await deductOrderInventory(db, existing.items || []);
+        }
+        await upsertCustomerRecord(db, {
+          name: existing.customer_name || existing.customer?.name || "",
+          phone: existing.phone || existing.customer?.phone || "",
+          email: existing.email || existing.customer?.email || "",
+          shippingAddress: existing.shipping_address || "",
+          orderAmount: Number(existing.total_amount ?? existing.total ?? 0),
+          incrementOrder: false,
+          incrementSpent: true,
+          source: "razorpay",
+        });
+      }
+
+      // Send post-purchase receipt email strictly after verification (idempotent & non-blocking)
+      if (!existing.receiptEmailSent && isEmailConfigured()) {
+        try {
+          const verifiedOrder = {
+            ...existing,
+            id: docRef.id,
+            razorpay_order_id,
+            razorpay_payment_id,
+            payment_status: "PAID",
+            status: "PAID",
+            payment_verified: true,
+            paid_at: existing.paid_at || nowIso,
+          };
+          const customerEmail =
+            verifiedOrder.email || verifiedOrder.customer?.email || "";
+
+          if (customerEmail) {
+            const receipt = buildOrderReceiptEmail(verifiedOrder);
+            await sendEmail({
+              to: customerEmail,
+              subject: receipt.subject,
+              html: receipt.html,
+              text: receipt.text,
+              replyTo: process.env.ADMIN_NOTIFY_EMAIL || undefined,
+            });
+          }
+
+          if (process.env.ADMIN_NOTIFY_EMAIL) {
+            const adminAlert = buildAdminOrderAlertEmail(verifiedOrder);
+            await sendEmail({
+              to: process.env.ADMIN_NOTIFY_EMAIL,
+              subject: adminAlert.subject,
+              html: adminAlert.html,
+              text: adminAlert.text,
+            });
+          }
+
+          await docRef.update({
+            receiptEmailSent: true,
+            receiptEmailSentAt: new Date().toISOString(),
+            receiptEmailError: null,
+          });
+        } catch (emailErr) {
+          console.error(
+            "Receipt email failed (payment still verified):",
+            emailErr?.message || emailErr
+          );
+          await docRef
+            .update({
+              receiptEmailSent: false,
+              receiptEmailError: String(emailErr?.message || emailErr).slice(
+                0,
+                300
+              ),
+            })
+            .catch(() => {});
         }
       }
     } else {

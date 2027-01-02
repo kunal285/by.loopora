@@ -183,7 +183,7 @@ export async function POST(request) {
       });
     }
 
-    const freeThreshold = Number(settings.freeShippingThreshold) || 1999;
+    const freeThreshold = Number(settings.freeShippingThreshold) || 499;
     const standardFee = Number(settings.standardShippingFee) || 120;
     const shippingFee = subtotal >= freeThreshold ? 0 : standardFee;
     const total = subtotal + shippingFee;

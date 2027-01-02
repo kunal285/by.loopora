@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireAdminApi, verifyAdminSession } from "@/lib/auth-server";
 import { productSchema, formatZodError } from "@/lib/validators";
 import { serializeFirestoreDoc } from "@/lib/utils";
-import { LOCAL_PRODUCTS } from "@/lib/local-catalog";
 
 export const runtime = "nodejs";
 
@@ -12,7 +12,7 @@ export async function GET(request) {
   try {
     const db = getAdminDb();
     if (!db) {
-      return NextResponse.json({ products: LOCAL_PRODUCTS });
+      return NextResponse.json({ products: [] });
     }
 
     const { searchParams } = new URL(request.url);
@@ -39,14 +39,8 @@ export async function GET(request) {
       .map(serializeFirestoreDoc)
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-    return NextResponse.json({
-      products: products.length > 0 ? products : LOCAL_PRODUCTS,
-    });
+    return NextResponse.json({ products });
   } catch {
-    const { searchParams } = new URL(request.url);
-    if (searchParams.get("all") !== "1") {
-      return NextResponse.json({ products: LOCAL_PRODUCTS });
-    }
     return NextResponse.json(
       { error: "Failed to load products." },
       { status: 500 }
@@ -94,6 +88,11 @@ export async function POST(request) {
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     });
+
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath(`/product/${parsed.data.slug}`);
+    revalidatePath("/admin/products");
 
     const created = await docRef.get();
     return NextResponse.json(

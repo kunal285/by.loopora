@@ -34,6 +34,14 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    match /customPaletteRequests/{requestId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow read, write: if isAdmin();
+    }
+
     match /newsletterSubscribers/{subscriberId} {
       allow read, write: if isAdmin();
     }

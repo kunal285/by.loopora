@@ -8,6 +8,7 @@ import {
   formatZodError,
 } from "@/lib/validators";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { upsertCustomerRecord } from "@/lib/order-helpers";
 import { serializeFirestoreDoc } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -93,7 +94,17 @@ export async function POST(request) {
       ...cleanData,
       requestNumber,
       status: "new",
+      quotedPrice: "",
+      adminNotes: "",
       createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+
+    await upsertCustomerRecord(db, {
+      name: cleanData.name,
+      phone: cleanData.contact?.includes("@") ? "" : cleanData.contact,
+      email: cleanData.contact?.includes("@") ? cleanData.contact : "",
+      source: "custom_request",
     });
 
     return NextResponse.json(
@@ -155,7 +166,18 @@ export async function PATCH(request) {
       );
     }
 
-    await docRef.update({ status: parsed.data.status });
+    const patch = {
+      status: parsed.data.status,
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    if (typeof body?.quotedPrice === "string" || typeof body?.quotedPrice === "number") {
+      patch.quotedPrice = String(body.quotedPrice).slice(0, 80);
+    }
+    if (typeof body?.adminNotes === "string") {
+      patch.adminNotes = body.adminNotes.slice(0, 2000);
+    }
+
+    await docRef.update(patch);
     const updated = await docRef.get();
     return NextResponse.json({ customOrder: serializeFirestoreDoc(updated) });
   } catch {

@@ -113,10 +113,10 @@ export default function ProductCard({ product, currencySymbol = "₹" }) {
             onClick={handleQuickAdd}
             aria-label={`Quick add ${product.title} to bag`}
             className={[
-              "inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer",
+              "inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded-full border text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer",
               added
-                ? "border-[#1E3A2F] bg-[#1E3A2F] px-3 text-[#F7F2EA]"
-                : "w-9 border-[#E3D8C8] bg-[#FBF8F3] text-[#2A1F1B] hover:border-[#2A1F1B] hover:bg-[#2A1F1B] hover:text-[#F7F2EA]",
+                ? "border-[#1E3A2F] bg-[#1E3A2F] px-3.5 text-[#F7F2EA]"
+                : "w-11 border-[#E3D8C8] bg-[#FBF8F3] text-[#2A1F1B] hover:border-[#2A1F1B] hover:bg-[#2A1F1B] hover:text-[#F7F2EA]",
             ].join(" ")}
           >
             <AnimatePresence mode="wait" initial={false}>

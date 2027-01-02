@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireAdminApi } from "@/lib/auth-server";
@@ -80,6 +81,11 @@ export async function PATCH(request, context) {
       updatedAt: FieldValue.serverTimestamp(),
     });
 
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath(`/product/${parsed.data.slug || existing.data().slug}`);
+    revalidatePath("/admin/products");
+
     const updated = await docRef.get();
     return NextResponse.json({ product: serializeFirestoreDoc(updated) });
   } catch {
@@ -111,6 +117,10 @@ export async function DELETE(_request, context) {
     }
 
     await docRef.delete();
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath(`/product/${existing.data().slug}`);
+    revalidatePath("/admin/products");
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

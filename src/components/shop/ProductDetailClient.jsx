@@ -12,7 +12,9 @@ import {
   Minus,
   Palette,
   Plus,
+  ShieldCheck,
   ShoppingBag,
+  Truck,
 } from "lucide-react";
 import ProductGallery from "@/components/shop/ProductGallery";
 import ProductCard from "@/components/shop/ProductCard";
@@ -69,6 +71,7 @@ export default function ProductDetailClient({
   product,
   settings,
   relatedProducts = [],
+  productUrl = "",
 }) {
   const { addItem } = useCart();
   const [selectedColor, setSelectedColor] = useState(
@@ -89,6 +92,11 @@ export default function ProductDetailClient({
   const currencySymbol = settings?.currencySymbol || "₹";
   const isSoldOut = product.status === "sold-out";
   const statusLabel = formatStatusLabel(product.status);
+  const leadDays = Number(product.leadTimeDays) || 5;
+  const lineTotal = product.price * quantity;
+  const resolvedUrl =
+    productUrl ||
+    (typeof window !== "undefined" ? window.location.href : "");
 
   const handleAddToBag = () => {
     if (isSoldOut) return;
@@ -100,15 +108,17 @@ export default function ProductDetailClient({
 
   const whatsappBuyUrl = buildWhatsAppUrl(
     settings?.whatsappNumber,
-    `Hi @${
-      settings?.instagramHandle || "by.loopora"
-    }! I'd like to buy:\n• ${quantity} × ${product.title}${
-      selectedColor ? ` (${selectedColor})` : ""
-    } — ${formatPrice(product.price * quantity, currencySymbol)}`
+    [
+      `Hi @${settings?.instagramHandle || "by.loopora"}! I'd like to buy:`,
+      `• ${product.title}${selectedColor ? ` (${selectedColor})` : ""} × ${quantity} — ${formatPrice(lineTotal, currencySymbol)}`,
+      resolvedUrl ? `Link: ${resolvedUrl}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n")
   );
 
   return (
-    <div className="mx-auto max-w-[1380px] px-5 py-10 md:px-10 md:py-16">
+    <div className="mx-auto max-w-[1380px] px-5 pb-28 pt-10 md:px-10 md:py-16 lg:pb-16">
       <Link
         href="/shop"
         className="mb-8 inline-flex min-h-[44px] items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-[#675950] transition-colors hover:text-[#2A1F1B]"
@@ -137,7 +147,7 @@ export default function ProductDetailClient({
             </p>
           </div>
 
-          <p className="text-[15px] leading-[1.7] text-[#675950]">
+          <p className="max-w-prose text-[15px] leading-[1.7] text-[#675950]">
             {product.description}
           </p>
 
@@ -249,6 +259,19 @@ export default function ProductDetailClient({
                 Buy Now on WhatsApp
               </a>
             )}
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[12px] text-[#675950]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-sage-dark" strokeWidth={1.6} />
+                Secure Razorpay checkout
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Truck className="h-4 w-4 text-sage-dark" strokeWidth={1.6} />
+                {product.status === "ready-to-ship"
+                  ? "Ships in 2–3 business days"
+                  : `Made to order · Ships in ${leadDays} days`}
+              </span>
+            </div>
           </div>
 
           {/* Expandable Accordions */}
@@ -265,6 +288,12 @@ export default function ProductDetailClient({
               <p>
                 {product.material || "Soft hand-crocheted cotton yarn with flexible wire-supported stem."}
               </p>
+              {product.dimensions ? (
+                <p className="mt-2">
+                  <span className="font-medium text-[#2A1F1B]">Dimensions:</span>{" "}
+                  {product.dimensions}
+                </p>
+              ) : null}
               <p className="mt-2">
                 {product.careNotes ||
                   "Keep away from moisture; dust gently with a soft dry brush."}
@@ -315,6 +344,50 @@ export default function ProductDetailClient({
         product={product}
         settings={settings}
       />
+
+      {/* Sticky Mobile Add-to-Bag / Buy Bar */}
+      {!isSoldOut && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E3D8C8] bg-[#F7F2EA]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-[12px] font-medium text-[#2A1F1B]">
+                {product.title}
+              </p>
+              <p className="font-sans text-[15px] font-semibold tabular-nums text-[#2A1F1B]">
+                {formatPrice(lineTotal, currencySymbol)}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <a
+                href={whatsappBuyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Buy ${product.title} on WhatsApp`}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1E3A2F] text-[#F7F2EA] transition-colors hover:bg-[#172d24]"
+              >
+                <MessageCircle className="h-5 w-5" strokeWidth={1.6} />
+              </a>
+              <button
+                type="button"
+                onClick={handleAddToBag}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2A1F1B] px-5 py-2.5 text-[12px] font-medium uppercase tracking-[0.12em] text-[#F7F2EA] transition-colors hover:bg-[#3f2f29] cursor-pointer"
+              >
+                {added ? (
+                  <>
+                    <Check className="h-4 w-4" strokeWidth={2} />
+                    Added
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
+                    Add to Bag
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Related Pieces Auto-Scrolling Carousel */}
       {relatedProducts.length > 0 && (

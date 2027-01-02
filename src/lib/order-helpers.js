@@ -1,5 +1,4 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { LOCAL_PRODUCTS } from "@/lib/local-catalog";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/storefront-data";
 
 export function generateShortOrderId() {
@@ -31,17 +30,16 @@ export async function calculateServerOrderPricing(db, items) {
       if (snap.exists) {
         product = snap.data();
         resolvedId = snap.id;
-      }
-    }
-
-    // Fallback to local catalog if Firestore isn't populated yet
-    if (!product) {
-      const local = LOCAL_PRODUCTS.find(
-        (p) => p.id === item.productId || p.slug === item.productId
-      );
-      if (local) {
-        product = local;
-        resolvedId = local.id;
+      } else {
+        const bySlug = await db
+          .collection("products")
+          .where("slug", "==", item.productId)
+          .limit(1)
+          .get();
+        if (!bySlug.empty) {
+          product = bySlug.docs[0].data();
+          resolvedId = bySlug.docs[0].id;
+        }
       }
     }
 
@@ -73,7 +71,7 @@ export async function calculateServerOrderPricing(db, items) {
     });
   }
 
-  const freeThreshold = Number(settings.freeShippingThreshold) || 1999;
+  const freeThreshold = Number(settings.freeShippingThreshold) || 499;
   const standardFee = Number(settings.standardShippingFee) || 120;
   const shippingFee = subtotal >= freeThreshold ? 0 : standardFee;
   const totalAmount = subtotal + shippingFee;
@@ -130,4 +128,64 @@ export function formatShippingAddress(customer) {
   ]
     .filter(Boolean)
     .join(", ");
+}
+
+function getCustomerDocId(phone, email) {
+  const digits = String(phone || "").replace(/\D/g, "").slice(-10);
+  if (digits.length >= 7) return `phone_${digits}`;
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (cleanEmail) {
+    return `email_${cleanEmail.replace(/[^a-z0-9]/g, "_")}`;
+  }
+  return "";
+}
+
+export async function upsertCustomerRecord(
+  db,
+  {
+    name = "",
+    phone = "",
+    email = "",
+    shippingAddress = "",
+    orderAmount = 0,
+    incrementOrder = false,
+    incrementSpent = false,
+    source = "order",
+  } = {}
+) {
+  if (!db) return;
+  const docId = getCustomerDocId(phone, email);
+  if (!docId) return;
+
+  try {
+    const ref = db.collection("customers").doc(docId);
+    const snap = await ref.get();
+    const existing = snap.exists ? snap.data() : {};
+    const nowIso = new Date().toISOString();
+
+    const payload = {
+      name: name || existing.name || "",
+      phone: phone || existing.phone || "",
+      email: email || existing.email || "",
+      shippingAddress: shippingAddress || existing.shippingAddress || "",
+      totalOrders:
+        (Number(existing.totalOrders) || 0) + (incrementOrder ? 1 : 0),
+      totalSpent:
+        (Number(existing.totalSpent) || 0) +
+        (incrementSpent ? Number(orderAmount) || 0 : 0),
+      lastSource: source,
+      lastOrderAt: incrementOrder
+        ? nowIso
+        : existing.lastOrderAt || nowIso,
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+
+    if (!snap.exists) {
+      payload.createdAt = FieldValue.serverTimestamp();
+    }
+
+    await ref.set(payload, { merge: true });
+  } catch (err) {
+    console.error("CRM customer upsert failed:", err?.message || err);
+  }
 }

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireAdminApi, verifyAdminSession } from "@/lib/auth-server";
 import { categorySchema, formatZodError } from "@/lib/validators";
 import { serializeFirestoreDoc } from "@/lib/utils";
-import { LOCAL_CATEGORIES } from "@/lib/local-catalog";
 
 export const runtime = "nodejs";
 
@@ -12,7 +12,7 @@ export async function GET(request) {
   try {
     const db = getAdminDb();
     if (!db) {
-      return NextResponse.json({ categories: LOCAL_CATEGORIES });
+      return NextResponse.json({ categories: [] });
     }
 
     const { searchParams } = new URL(request.url);
@@ -87,6 +87,9 @@ export async function POST(request) {
       ...parsed.data,
       createdAt: FieldValue.serverTimestamp(),
     });
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/admin/products");
     const created = await docRef.get();
 
     return NextResponse.json(
@@ -141,6 +144,9 @@ export async function PATCH(request) {
     }
 
     await docRef.update(parsed.data);
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/admin/products");
     const updated = await docRef.get();
     return NextResponse.json({ category: serializeFirestoreDoc(updated) });
   } catch {
@@ -174,6 +180,9 @@ export async function DELETE(request) {
     }
 
     await db.collection("categories").doc(id).delete();
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/admin/products");
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

@@ -5,16 +5,25 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import InfiniteMarquee from "@/components/motion/InfiniteMarquee";
 import { ARTISAN_EASE, DURATION } from "@/lib/motion-config";
+import { formatPrice } from "@/lib/utils";
 
-export default function AnnouncementBar({ text, enabled }) {
+export default function AnnouncementBar({
+  text,
+  enabled,
+  freeShippingThreshold,
+  currencySymbol = "₹",
+}) {
   const [dismissed, setDismissed] = useState(false);
 
+  const threshold = Number(freeShippingThreshold);
   const tickerItems = [
     text || "Hand-crocheted forever blooms • Custom bouquets & colors open",
-    "Complimentary Shipping Above ₹1,999",
+    threshold > 0
+      ? `Complimentary Shipping Above ${formatPrice(threshold, currencySymbol)}`
+      : null,
     "Instant Razorpay Checkout (UPI · Cards)",
     "Direct WhatsApp Studio Orders",
-  ];
+  ].filter(Boolean);
 
   return (
     <AnimatePresence initial={false}>

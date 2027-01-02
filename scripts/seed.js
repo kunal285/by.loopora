@@ -42,7 +42,7 @@ const defaultSiteSettings = {
   instagramHandle: "by.loopora",
   currencyCode: "INR",
   currencySymbol: "₹",
-  freeShippingThreshold: 1999,
+  freeShippingThreshold: 499,
   standardShippingFee: 120,
   instagramGallery: [],
 };

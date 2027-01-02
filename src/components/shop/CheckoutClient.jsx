@@ -9,7 +9,9 @@ import {
   CreditCard,
   ExternalLink,
   MessageCircle,
+  ShieldCheck,
   ShoppingBag,
+  Truck,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { Input, Textarea } from "@/components/ui/Input";
@@ -53,7 +55,7 @@ export default function CheckoutClient({ settings }) {
   const [confirmation, setConfirmation] = useState(null);
 
   const currencySymbol = settings?.currencySymbol || "₹";
-  const freeThreshold = Number(settings?.freeShippingThreshold) || 1999;
+  const freeThreshold = Number(settings?.freeShippingThreshold) || 499;
   const standardFee = Number(settings?.standardShippingFee) || 120;
   const shippingFee =
     subtotal >= freeThreshold || subtotal === 0 ? 0 : standardFee;
@@ -122,8 +124,8 @@ export default function CheckoutClient({ settings }) {
       if (!createRes.ok) {
         setError(
           createData?.details?.message ||
-            createData?.error ||
-            "Unable to start Razorpay checkout."
+          createData?.error ||
+          "Unable to start Razorpay checkout."
         );
         setActiveAction("");
         return;
@@ -260,8 +262,8 @@ export default function CheckoutClient({ settings }) {
       if (!res.ok) {
         setError(
           data?.details?.message ||
-            data?.error ||
-            "Could not create WhatsApp draft order."
+          data?.error ||
+          "Could not create WhatsApp draft order."
         );
         return;
       }
@@ -342,9 +344,9 @@ export default function CheckoutClient({ settings }) {
                 {isWhatsApp
                   ? "Your draft order has been saved and is awaiting confirmation on WhatsApp. If WhatsApp didn't open automatically, tap the button below."
                   : `Thank you! Your payment (${confirmation.razorpay_payment_id}) has been verified for ${formatPrice(
-                      confirmation.total_amount,
-                      currencySymbol
-                    )}.`}
+                    confirmation.total_amount,
+                    currencySymbol
+                  )}.`}
               </p>
             </div>
           </StaggerItem>
@@ -523,6 +525,8 @@ export default function CheckoutClient({ settings }) {
           {error && (
             <motion.p
               key="checkout-error"
+              role="alert"
+              aria-live="polite"
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
@@ -540,7 +544,7 @@ export default function CheckoutClient({ settings }) {
             type="submit"
             disabled={Boolean(activeAction) || items.length === 0}
             variant="primary"
-            className="w-full"
+            className="min-h-[48px] w-full"
           >
             <CreditCard className="h-4 w-4" strokeWidth={1.5} />
             {activeAction === "razorpay"
@@ -553,13 +557,24 @@ export default function CheckoutClient({ settings }) {
             onClick={handleWhatsAppCheckout}
             disabled={Boolean(activeAction) || items.length === 0}
             variant="secondary"
-            className="w-full"
+            className="min-h-[48px] w-full"
           >
             <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
             {activeAction === "whatsapp"
               ? "Creating Draft Order..."
               : "Order via WhatsApp"}
           </Button>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-2 text-[12px] text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-sage-dark" strokeWidth={1.6} />
+              Secure Razorpay checkout
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Truck className="h-4 w-4 text-sage-dark" strokeWidth={1.6} />
+              Made to order · Ships in 5–12 studio days
+            </span>
+          </div>
         </div>
       </form>
 

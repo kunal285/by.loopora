@@ -9,6 +9,7 @@ import {
   Package,
   Settings,
   ShoppingBag,
+  Users,
 } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
 import Badge from "@/components/ui/Badge";
@@ -17,6 +18,7 @@ const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products & Categories", icon: Package },
   { href: "/admin/orders", label: "Orders & Custom", icon: ShoppingBag },
+  { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];
 

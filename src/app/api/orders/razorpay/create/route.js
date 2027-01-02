@@ -9,6 +9,7 @@ import {
   calculateServerOrderPricing,
   formatShippingAddress,
   generateShortOrderId,
+  upsertCustomerRecord,
 } from "@/lib/order-helpers";
 
 export const runtime = "nodejs";
@@ -101,6 +102,16 @@ export async function POST(request) {
         updatedAt: FieldValue.serverTimestamp(),
       });
       internalId = docRef.id;
+      await upsertCustomerRecord(db, {
+        name: customer.name,
+        phone: customer.phone,
+        email: customer.email,
+        shippingAddress,
+        orderAmount: totalAmount,
+        incrementOrder: true,
+        incrementSpent: false,
+        source: "razorpay",
+      });
     } else {
       addLocalOrder({ id: internalId, ...orderRecord });
     }

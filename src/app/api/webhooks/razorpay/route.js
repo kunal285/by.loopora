@@ -2,7 +2,15 @@ import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments";
-import { deductOrderInventory } from "@/lib/order-helpers";
+import {
+  deductOrderInventory,
+  upsertCustomerRecord,
+} from "@/lib/order-helpers";
+import { isEmailConfigured, sendEmail } from "@/lib/email";
+import {
+  buildAdminOrderAlertEmail,
+  buildOrderReceiptEmail,
+} from "@/lib/emailTemplates/orderReceipt";
 import { getLocalOrders, updateLocalOrder } from "@/lib/local-orders";
 
 export const runtime = "nodejs";
@@ -64,17 +72,81 @@ export async function POST(request) {
     const docSnap = snap.docs[0];
     const orderData = docSnap.data();
 
+    const nowIso = new Date().toISOString();
     if (orderData.payment_status === "PENDING" || orderData.status === "PENDING") {
       await docSnap.ref.update({
         payment_status: "PAID",
         status: "PAID",
+        payment_verified: true,
+        paid_at: nowIso,
         razorpay_payment_id: razorpayPaymentId,
         inventory_deducted: true,
-        updated_at: new Date().toISOString(),
+        updated_at: nowIso,
         updatedAt: FieldValue.serverTimestamp(),
       });
       if (!orderData.inventory_deducted) {
         await deductOrderInventory(db, orderData.items || []);
+      }
+      await upsertCustomerRecord(db, {
+        name: orderData.customer_name || orderData.customer?.name || "",
+        phone: orderData.phone || orderData.customer?.phone || "",
+        email: orderData.email || orderData.customer?.email || "",
+        shippingAddress: orderData.shipping_address || "",
+        orderAmount: Number(orderData.total_amount ?? orderData.total ?? 0),
+        incrementOrder: false,
+        incrementSpent: true,
+        source: "razorpay",
+      });
+    }
+
+    if (!orderData.receiptEmailSent && isEmailConfigured()) {
+      try {
+        const verifiedOrder = {
+          ...orderData,
+          id: docSnap.id,
+          razorpay_order_id: razorpayOrderId,
+          razorpay_payment_id: razorpayPaymentId,
+          payment_status: "PAID",
+          status: "PAID",
+          payment_verified: true,
+          paid_at: orderData.paid_at || nowIso,
+        };
+        const customerEmail =
+          verifiedOrder.email || verifiedOrder.customer?.email || "";
+        if (customerEmail) {
+          const receipt = buildOrderReceiptEmail(verifiedOrder);
+          await sendEmail({
+            to: customerEmail,
+            subject: receipt.subject,
+            html: receipt.html,
+            text: receipt.text,
+            replyTo: process.env.ADMIN_NOTIFY_EMAIL || undefined,
+          });
+        }
+        if (process.env.ADMIN_NOTIFY_EMAIL) {
+          const adminAlert = buildAdminOrderAlertEmail(verifiedOrder);
+          await sendEmail({
+            to: process.env.ADMIN_NOTIFY_EMAIL,
+            subject: adminAlert.subject,
+            html: adminAlert.html,
+            text: adminAlert.text,
+          });
+        }
+        await docSnap.ref.update({
+          receiptEmailSent: true,
+          receiptEmailSentAt: new Date().toISOString(),
+          receiptEmailError: null,
+        });
+      } catch (emailErr) {
+        await docSnap.ref
+          .update({
+            receiptEmailSent: false,
+            receiptEmailError: String(emailErr?.message || emailErr).slice(
+              0,
+              300
+            ),
+          })
+          .catch(() => {});
       }
     }
 

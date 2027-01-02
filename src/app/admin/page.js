@@ -17,38 +17,56 @@ export default async function AdminOverviewPage() {
   const settings = await getSiteSettings();
   const currencySymbol = settings.currencySymbol || "₹";
 
-  let productCount = 0;
-  let orderCount = 0;
-  let customCount = 0;
-  let subscriberCount = 0;
+  let paidRevenue = 0;
+  let pendingOrders = 0;
+  let newCustomCount = 0;
+  let customerCount = 0;
   let recentOrders = [];
 
   if (db) {
-    const [prodSnap, ordSnap, custSnap, newsSnap] = await Promise.all([
-      db.collection("products").get(),
-      db.collection("orders").orderBy("createdAt", "desc").limit(5).get(),
+    const [ordSnap, custReqSnap, customerSnap] = await Promise.all([
+      db.collection("orders").orderBy("createdAt", "desc").limit(200).get(),
       db.collection("customOrders").get(),
-      db.collection("newsletterSubscribers").get(),
+      db.collection("customers").get(),
     ]);
 
-    productCount = prodSnap.size;
-    orderCount = ordSnap.size;
-    customCount = custSnap.size;
-    subscriberCount = newsSnap.size;
-    recentOrders = ordSnap.docs.map(serializeFirestoreDoc);
+    const allOrders = ordSnap.docs.map(serializeFirestoreDoc);
+    recentOrders = allOrders.slice(0, 6);
+
+    for (const o of allOrders) {
+      const pStatus = o.payment_status || o.status || "";
+      if (pStatus === "PAID" || pStatus === "COD_CONFIRMED") {
+        paidRevenue += Number(o.total_amount ?? o.total ?? 0);
+      } else if (pStatus === "PENDING" || pStatus === "WHATSAPP_PENDING" || pStatus === "pending") {
+        pendingOrders += 1;
+      }
+    }
+
+    newCustomCount = custReqSnap.docs.filter(
+      (doc) => (doc.data()?.status || "new") === "new"
+    ).length;
+    customerCount = customerSnap.size;
   }
 
   const stats = [
-    { label: "Products", value: productCount, href: "/admin/products" },
-    { label: "Recent Orders", value: orderCount, href: "/admin/orders" },
-    { label: "Custom Requests", value: customCount, href: "/admin/orders" },
-    { label: "Newsletter", value: subscriberCount, href: "/admin/settings" },
+    {
+      label: "Paid Revenue",
+      value: formatPrice(paidRevenue, currencySymbol),
+      href: "/admin/orders",
+    },
+    { label: "Pending Orders", value: pendingOrders, href: "/admin/orders" },
+    {
+      label: "New Custom Requests",
+      value: newCustomCount,
+      href: "/admin/orders",
+    },
+    { label: "Total Customers", value: customerCount, href: "/admin/customers" },
   ];
 
   return (
     <div className="max-w-5xl space-y-10">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
+        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
           Studio Overview
         </p>
         <h1 className="mt-1 font-serif text-[32px] font-medium text-espresso">
@@ -66,7 +84,7 @@ export default async function AdminOverviewPage() {
             <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
               {stat.label}
             </p>
-            <p className="mt-2 font-serif text-[32px] font-medium tabular-nums text-espresso">
+            <p className="mt-2 font-serif text-[30px] font-medium tabular-nums text-espresso">
               {stat.value}
             </p>
           </Link>
@@ -88,7 +106,8 @@ export default async function AdminOverviewPage() {
 
         {recentOrders.length === 0 ? (
           <div className="rounded-2xl border border-line bg-surface p-8 text-center text-[15px] text-muted">
-            No orders yet. Orders placed via checkout will appear here.
+            No orders yet. Orders placed via Razorpay or WhatsApp checkout will
+            appear here in real time.
           </div>
         ) : (
           <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -99,15 +118,18 @@ export default async function AdminOverviewPage() {
               >
                 <div>
                   <p className="font-medium text-espresso">
-                    {order.orderNumber} · {order.customer?.name}
+                    #{order.order_id || order.orderNumber} ·{" "}
+                    {order.customer_name || order.customer?.name}
                   </p>
                   <p className="text-[13px] text-muted">
                     {order.items?.length || 0} items ·{" "}
-                    <span className="capitalize">{order.status}</span>
+                    <span className="uppercase">
+                      {order.payment_status || order.status}
+                    </span>
                   </p>
                 </div>
                 <span className="font-semibold tabular-nums text-espresso">
-                  {formatPrice(order.total, currencySymbol)}
+                  {formatPrice(order.total_amount ?? order.total, currencySymbol)}
                 </span>
               </div>
             ))}

@@ -3,7 +3,10 @@ import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { requireAdminApi } from "@/lib/auth-server";
-import { deductOrderInventory } from "@/lib/order-helpers";
+import {
+  deductOrderInventory,
+  upsertCustomerRecord,
+} from "@/lib/order-helpers";
 import { findLocalOrder, updateLocalOrder } from "@/lib/local-orders";
 import { serializeFirestoreDoc } from "@/lib/utils";
 import {
@@ -138,6 +141,16 @@ export async function PATCH(request, context) {
 
     if (becomingPaidOrCod) {
       await deductOrderInventory(db, existing.items || []);
+      await upsertCustomerRecord(db, {
+        name: existing.customer_name || existing.customer?.name || "",
+        phone: existing.phone || existing.customer?.phone || "",
+        email: existing.email || existing.customer?.email || "",
+        shippingAddress: existing.shipping_address || "",
+        orderAmount: Number(existing.total_amount ?? existing.total ?? 0),
+        incrementOrder: false,
+        incrementSpent: updates.payment_status === "PAID",
+        source: updates.payment_method || existing.payment_method || "whatsapp",
+      });
     }
 
     const refreshed = await docSnap.ref.get();

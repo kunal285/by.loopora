@@ -1,8 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, MessageCircle, Search, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  Eye,
+  Mail,
+  MessageCircle,
+  Printer,
+  Search,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -61,6 +73,7 @@ export default function OrderTable({
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [notesDraft, setNotesDraft] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
+  const [resendingReceipt, setResendingReceipt] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -112,6 +125,135 @@ export default function OrderTable({
     });
   }, [orders, methodFilter, paymentFilter, fulfillmentFilter, searchQuery]);
 
+  const handleExportCsv = () => {
+    const escape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const headers = [
+      "Order ID",
+      "Date",
+      "Customer Name",
+      "Phone",
+      "Email",
+      "Shipping Address",
+      "Items",
+      "Total (INR)",
+      "Payment Method",
+      "Payment Status",
+      "Fulfillment Status",
+      "Razorpay Payment ID",
+      "Admin Notes",
+    ];
+    const rows = filteredOrders.map((o) => [
+      o.order_id,
+      formatDateShort(o.created_at),
+      o.customer_name,
+      o.phone,
+      o.email,
+      o.shipping_address,
+      (o.items || [])
+        .map(
+          (i) =>
+            `${i.quantity}x ${i.title}${i.selectedColor ? ` (${i.selectedColor})` : ""}`
+        )
+        .join(" | "),
+      Number(o.total_amount) || 0,
+      o.payment_method,
+      o.payment_status,
+      o.fulfillment_status,
+      o.razorpay_payment_id || "",
+      o.admin_notes || "",
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map(escape).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `by-loopora-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filteredOrders.length} orders to CSV`);
+  };
+
+  const handleCopyAddress = async (order) => {
+    const formatted = [
+      order.customer_name,
+      order.shipping_address,
+      order.phone ? `Ph: ${order.phone}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(formatted);
+      showToast("Shipping address copied!");
+    } catch {
+      showToast("Could not copy address.");
+    }
+  };
+
+  const handlePrintReceipt = (order) => {
+    const win = window.open("", "_blank", "width=760,height=900");
+    if (!win) {
+      showToast("Allow pop-ups to print receipt.");
+      return;
+    }
+    const itemsHtml = (order.items || [])
+      .map(
+        (item) => `
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #e3d8c8;">${item.quantity} × ${item.title}${item.selectedColor ? ` (${item.selectedColor})` : ""}</td>
+          <td style="padding:10px 0;border-bottom:1px solid #e3d8c8;text-align:right;">${formatPrice(item.unitPrice * item.quantity, currencySymbol)}</td>
+        </tr>`
+      )
+      .join("");
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Receipt #${order.order_id} · by.loopora</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #2A1F1B; padding: 40px; max-width: 680px; margin: 0 auto; }
+    h1 { font-family: Georgia, serif; font-style: italic; margin: 0; font-size: 28px; }
+    .meta { color: #675950; font-size: 13px; margin-top: 4px; }
+    .box { border: 1px solid #e3d8c8; border-radius: 12px; padding: 16px; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .total { font-weight: 700; font-size: 16px; margin-top: 12px; display: flex; justify-content: space-between; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <h1>by.loopora</h1>
+      <div class="meta">Small-Batch Handmade Crochet Blooms · @by.loopora</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-weight:700;font-size:15px;">Order #${order.order_id}</div>
+      <div class="meta">${formatDateShort(order.created_at)}</div>
+    </div>
+  </div>
+  <div class="box">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#675950;">Customer & Shipping</div>
+    <div style="font-weight:600;margin-top:6px;">${order.customer_name || ""}</div>
+    <div class="meta">${order.phone || ""} ${order.email ? "· " + order.email : ""}</div>
+    <div style="margin-top:6px;font-size:14px;">${order.shipping_address || ""}</div>
+  </div>
+  <div class="box">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#675950;">Items</div>
+    <table>${itemsHtml}</table>
+    <div class="total"><span>Total</span><span>${formatPrice(order.total_amount, currencySymbol)}</span></div>
+  </div>
+  <div class="box">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#675950;">Payment Details</div>
+    <div style="margin-top:6px;font-size:14px;">Method: <strong>${order.payment_method}</strong> · Status: <strong>${order.payment_status}</strong></div>
+    ${order.razorpay_payment_id ? `<div class="meta" style="margin-top:4px;">Razorpay Payment ID: ${order.razorpay_payment_id}</div>` : ""}
+    ${order.razorpay_order_id ? `<div class="meta">Razorpay Order ID: ${order.razorpay_order_id}</div>` : ""}
+  </div>
+  <div style="margin-top:24px;text-align:center;">
+    <button onclick="window.print()" style="background:#2A1F1B;color:#F7F2EA;border:none;border-radius:999px;padding:10px 24px;font-size:13px;cursor:pointer;">Print / Save PDF</button>
+  </div>
+</body>
+</html>`);
+    win.document.close();
+  };
+
   const patchAdminOrder = async (order, patch, toastLabel) => {
     const targetId = order.id || order.order_id;
     setUpdatingId(targetId);
@@ -159,6 +301,40 @@ export default function OrderTable({
       `Saved notes for ${selectedOrder.order_id}`
     );
     setSavingNotes(false);
+  };
+
+  const handleResendReceipt = async (order) => {
+    const targetId = order.id || order.order_id;
+    setResendingReceipt(true);
+    try {
+      const res = await fetch("/api/orders/resend-receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: targetId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Failed to send receipt email.");
+        return;
+      }
+      const updated = {
+        ...order,
+        receiptEmailSent: true,
+        receiptEmailSentAt: data.receiptEmailSentAt,
+        receiptEmailError: null,
+      };
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === order.id || o.order_id === order.order_id ? updated : o
+        )
+      );
+      setSelectedOrder(updated);
+      showToast(`Receipt emailed to ${order.email}`);
+    } catch {
+      showToast("Network error while sending receipt email.");
+    } finally {
+      setResendingReceipt(false);
+    }
   };
 
   const handleCustomStatus = async (id, status) => {
@@ -341,6 +517,16 @@ export default function OrderTable({
                   </option>
                 ))}
               </select>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredOrders.length === 0}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-cream px-4 py-2 text-[12px] font-medium text-espresso transition-colors hover:bg-sand disabled:opacity-50 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
+                Export CSV
+              </button>
             </div>
 
             {/* Filterable Orders Table */}
@@ -585,6 +771,29 @@ export default function OrderTable({
                       <p className="leading-relaxed text-espresso">
                         {req.sizeOrNotes}
                       </p>
+                      {Array.isArray(req.referenceImageUrls) &&
+                        req.referenceImageUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-2">
+                            {req.referenceImageUrls.map((url, idx) => (
+                              <a
+                                key={url + idx}
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="relative block h-16 w-16 overflow-hidden rounded-lg border border-line bg-sand"
+                              >
+                                <Image
+                                  src={url}
+                                  alt={`Reference ${idx + 1} for ${req.requestNumber}`}
+                                  fill
+                                  unoptimized
+                                  sizes="64px"
+                                  className="object-cover"
+                                />
+                              </a>
+                            ))}
+                          </div>
+                        )}
                     </div>
                   </div>
                 ))}
@@ -608,10 +817,20 @@ export default function OrderTable({
       >
         {selectedOrder && (
           <div className="space-y-6 text-[14px]">
-            <div className="space-y-1.5 rounded-xl border border-line bg-surface p-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                Customer & Delivery
-              </p>
+            <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  Customer & Delivery
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleCopyAddress(selectedOrder)}
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-cream px-2.5 py-1 text-[11px] font-medium text-espresso hover:bg-sand cursor-pointer"
+                >
+                  <Copy className="h-3 w-3" strokeWidth={1.6} />
+                  Copy Address
+                </button>
+              </div>
               <p className="font-medium text-espresso">
                 {selectedOrder.customer_name}
               </p>
@@ -620,6 +839,20 @@ export default function OrderTable({
               <p className="pt-1 text-espresso">
                 {selectedOrder.shipping_address}
               </p>
+              {selectedOrder.phone && (
+                <a
+                  href={buildWhatsAppUrl(
+                    selectedOrder.phone,
+                    `Hi ${selectedOrder.customer_name}! Updating you on your by.loopora order #${selectedOrder.order_id}.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#1E3A2F] px-3.5 py-1.5 text-[12px] font-medium text-[#F7F2EA] hover:bg-[#172d24]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  WhatsApp Customer
+                </a>
+              )}
             </div>
 
             <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
@@ -653,24 +886,86 @@ export default function OrderTable({
               </div>
             </div>
 
-            {(selectedOrder.razorpay_order_id ||
-              selectedOrder.razorpay_payment_id) && (
-              <div className="space-y-1 rounded-xl border border-line bg-surface p-4 text-[12px]">
+            <div className="space-y-2 rounded-xl border border-line bg-surface p-4 text-[12px]">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                  Razorpay IDs
+                  Payment Receipt
                 </p>
-                {selectedOrder.razorpay_order_id && (
-                  <p className="text-espresso">
-                    Order: <code>{selectedOrder.razorpay_order_id}</code>
-                  </p>
-                )}
-                {selectedOrder.razorpay_payment_id && (
-                  <p className="text-espresso">
-                    Payment: <code>{selectedOrder.razorpay_payment_id}</code>
-                  </p>
+                {selectedOrder.payment_status === "PAID" ||
+                selectedOrder.payment_verified ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-medium text-sage-dark">
+                    <ShieldCheck className="h-3 w-3" strokeWidth={1.7} />
+                    Verified
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-medium text-espresso">
+                    <Check className="h-3 w-3" strokeWidth={1.5} />
+                    {selectedOrder.payment_status}
+                  </span>
                 )}
               </div>
-            )}
+              <p className="text-espresso">
+                Method: <strong>{selectedOrder.payment_method}</strong>
+              </p>
+              {selectedOrder.razorpay_order_id && (
+                <p className="text-espresso">
+                  Order: <code>{selectedOrder.razorpay_order_id}</code>
+                </p>
+              )}
+              {selectedOrder.razorpay_payment_id && (
+                <p className="text-espresso">
+                  Payment: <code>{selectedOrder.razorpay_payment_id}</code>
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => handlePrintReceipt(selectedOrder)}
+                className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-espresso bg-cream px-4 py-2 text-[12px] font-medium text-espresso hover:bg-sand cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5" strokeWidth={1.6} />
+                Print / Download Receipt (PDF)
+              </button>
+
+              <div className="mt-3 border-t border-line pt-3">
+                <div className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="text-muted">Receipt Email</span>
+                  {selectedOrder.receiptEmailSent ? (
+                    <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-medium text-sage-dark">
+                      Sent{" "}
+                      {selectedOrder.receiptEmailSentAt
+                        ? `· ${formatDateShort(selectedOrder.receiptEmailSentAt)}`
+                        : ""}
+                    </span>
+                  ) : selectedOrder.receiptEmailError ? (
+                    <span className="rounded-full bg-terracotta/15 px-2.5 py-0.5 text-[11px] font-medium text-terracotta-dark">
+                      Failed
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-medium text-espresso">
+                      Not Sent
+                    </span>
+                  )}
+                </div>
+                {selectedOrder.receiptEmailError && (
+                  <p className="mt-1 text-[11px] text-terracotta-dark">
+                    {selectedOrder.receiptEmailError}
+                  </p>
+                )}
+                {selectedOrder.email && (
+                  <button
+                    type="button"
+                    disabled={resendingReceipt}
+                    onClick={() => handleResendReceipt(selectedOrder)}
+                    className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-line bg-cream px-4 py-2 text-[12px] font-medium text-espresso hover:bg-sand disabled:opacity-50 cursor-pointer"
+                  >
+                    <Mail className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    {resendingReceipt
+                      ? "Sending Receipt..."
+                      : "Resend Receipt Email"}
+                  </button>
+                )}
+              </div>
+            </div>
 
             <form onSubmit={handleSaveNotes} className="space-y-3">
               <Textarea
