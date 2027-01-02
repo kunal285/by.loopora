@@ -11,7 +11,7 @@ import BrandLogo from "@/components/ui/BrandLogo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState("password"); // "password" | "firebase"
+  const [mode, setMode] = useState("firebase"); // "firebase" | "password"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
