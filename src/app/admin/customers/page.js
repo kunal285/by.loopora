@@ -30,13 +30,18 @@ export default async function AdminCustomersPage() {
   const currencySymbol = settings.currencySymbol || "₹";
 
   let customers = [];
+  let subscribers = [];
   if (db) {
-    const snap = await db
-      .collection("customers")
-      .orderBy("updatedAt", "desc")
-      .limit(200)
-      .get();
-    customers = snap.docs.map(serializeFirestoreDoc);
+    const [custSnap, newsSnap] = await Promise.all([
+      db.collection("customers").orderBy("updatedAt", "desc").limit(200).get(),
+      db
+        .collection("newsletterSubscribers")
+        .orderBy("subscribedAt", "desc")
+        .limit(200)
+        .get(),
+    ]);
+    customers = custSnap.docs.map(serializeFirestoreDoc);
+    subscribers = newsSnap.docs.map(serializeFirestoreDoc);
   }
 
   return (
@@ -144,6 +149,53 @@ export default async function AdminCustomersPage() {
           </table>
         </div>
       )}
+
+      {/* Footer Newsletter / Studio List Subscribers */}
+      <section className="space-y-4 pt-4">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+            Footer Signups
+          </p>
+          <h2 className="mt-1 font-serif text-[26px] font-medium text-espresso">
+            Newsletter Subscribers ({subscribers.length})
+          </h2>
+        </div>
+
+        {subscribers.length === 0 ? (
+          <div className="rounded-2xl border border-line bg-surface p-8 text-center text-[14px] text-muted">
+            No footer signups yet. Emails submitted in the storefront footer
+            appear here automatically.
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+            <table className="w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-line bg-cream/60 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Subscribed On</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {subscribers.map((sub) => (
+                  <tr key={sub.id} className="hover:bg-cream/40">
+                    <td className="px-4 py-3 font-medium text-espresso">
+                      <a
+                        href={`mailto:${sub.email}`}
+                        className="hover:text-terracotta-dark hover:underline"
+                      >
+                        {sub.email}
+                      </a>
+                    </td>
+                    <td className="px-4 py-3 text-muted whitespace-nowrap">
+                      {formatDate(sub.subscribedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
