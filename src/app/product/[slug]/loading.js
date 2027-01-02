@@ -6,12 +6,12 @@ export default function ProductDetailLoading() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
         {/* Gallery Skeleton */}
         <div className="space-y-4 lg:col-span-7">
-          <div className="warm-shimmer aspect-square w-full rounded-2xl" />
+          <div className="warm-shimmer aspect-[4/5] w-full rounded-2xl" />
           <div className="grid grid-cols-4 gap-3">
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="warm-shimmer aspect-square w-full rounded-xl"
+                className="warm-shimmer aspect-[4/5] w-full rounded-xl"
               />
             ))}
           </div>

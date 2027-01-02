@@ -1,7 +1,7 @@
 export function ProductCardSkeleton() {
   return (
     <div className="space-y-3">
-      <div className="warm-shimmer aspect-square w-full rounded-2xl" />
+      <div className="warm-shimmer aspect-[4/5] w-full rounded-2xl" />
       <div className="space-y-2 pt-1">
         <div className="warm-shimmer h-4 w-3/4 rounded-full" />
         <div className="warm-shimmer h-3.5 w-1/3 rounded-full" />

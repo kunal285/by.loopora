@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/lib/firebase-admin";
 import {
+  createPasswordSessionToken,
   isAdminAllowed,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
@@ -10,6 +11,44 @@ export const runtime = "nodejs";
 
 export async function POST(request) {
   try {
+    const body = await request.json().catch(() => null);
+    const idToken = body?.idToken;
+    const password = body?.password;
+
+    // Option 1: Simple ADMIN_PASSWORD login (for local/dev or password-only access)
+    if (typeof password === "string" && password.length > 0) {
+      const configuredPassword = process.env.ADMIN_PASSWORD;
+      if (!configuredPassword) {
+        return NextResponse.json(
+          { error: "ADMIN_PASSWORD is not configured on the server." },
+          { status: 500 }
+        );
+      }
+
+      if (password !== configuredPassword) {
+        return NextResponse.json(
+          { error: "Incorrect studio admin password." },
+          { status: 401 }
+        );
+      }
+
+      const token = createPasswordSessionToken("studio-admin");
+      const response = NextResponse.json({
+        ok: true,
+        user: { uid: "admin-password", email: "studio-admin" },
+      });
+
+      response.cookies.set(SESSION_COOKIE_NAME, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: SESSION_MAX_AGE_SECONDS,
+      });
+      return response;
+    }
+
+    // Option 2: Firebase Email/Password ID Token
     const auth = getAdminAuth();
     if (!auth) {
       return NextResponse.json(
@@ -18,12 +57,9 @@ export async function POST(request) {
       );
     }
 
-    const body = await request.json().catch(() => null);
-    const idToken = body?.idToken;
-
     if (!idToken || typeof idToken !== "string") {
       return NextResponse.json(
-        { error: "Missing Firebase ID token." },
+        { error: "Missing credentials." },
         { status: 400 }
       );
     }

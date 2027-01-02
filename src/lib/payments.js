@@ -98,3 +98,23 @@ export function verifyRazorpaySignature({
   }
   return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
+
+export function verifyRazorpayWebhookSignature({ rawBody, signature }) {
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!webhookSecret || !signature || !rawBody) {
+    return false;
+  }
+
+  const expected = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(rawBody)
+    .digest("hex");
+
+  const expectedBuf = Buffer.from(expected, "utf8");
+  const actualBuf = Buffer.from(String(signature), "utf8");
+
+  if (expectedBuf.length !== actualBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
+}

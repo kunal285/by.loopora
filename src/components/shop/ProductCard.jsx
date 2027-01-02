@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ShoppingBag } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import { useCart } from "@/context/CartContext";
 import { ARTISAN_EASE } from "@/lib/motion-config";
@@ -13,6 +13,7 @@ import { formatPrice, formatStatusLabel } from "@/lib/utils";
 export default function ProductCard({ product, currencySymbol = "₹" }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -39,16 +40,16 @@ export default function ProductCard({ product, currencySymbol = "₹" }) {
     });
     setAdded(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setAdded(false), 1500);
+    timerRef.current = setTimeout(() => setAdded(false), 1600);
   };
 
   return (
-    <div className="group relative">
+    <div className="group relative flex h-full flex-col">
       <Link
         href={`/product/${product.slug}`}
-        className="block focus:outline-none"
+        className="block flex-1 focus:outline-none"
       >
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line/70 bg-surface">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#EFE6D8]">
           {primaryImage?.url ? (
             <>
               <Image
@@ -56,7 +57,11 @@ export default function ProductCard({ product, currencySymbol = "₹" }) {
                 alt={primaryImage.alt || product.title}
                 fill
                 sizes="(max-width: 768px) 50vw, 33vw"
-                className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                onLoad={() => setImgLoaded(true)}
+                className={[
+                  "object-cover object-center transition-[transform,opacity] duration-700 ease-out group-hover:scale-105",
+                  imgLoaded ? "opacity-100" : "opacity-0",
+                ].join(" ")}
               />
               {secondaryImage?.url && (
                 <Image
@@ -64,16 +69,16 @@ export default function ProductCard({ product, currencySymbol = "₹" }) {
                   alt={secondaryImage.alt || product.title}
                   fill
                   sizes="(max-width: 768px) 50vw, 33vw"
-                  className="object-cover object-center opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-hover:scale-[1.03]"
+                  className="object-cover object-center opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
                 />
               )}
             </>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-              <span className="font-serif text-[20px] italic text-espresso/60">
+              <span className="font-serif text-[22px] italic text-espresso/55">
                 loopora
               </span>
-              <span className="mt-1 text-[11px] uppercase tracking-[0.1em] text-muted">
+              <span className="mt-1.5 text-[11px] uppercase tracking-[0.14em] text-muted">
                 Studio Piece
               </span>
             </div>
@@ -85,61 +90,64 @@ export default function ProductCard({ product, currencySymbol = "₹" }) {
             </div>
           )}
         </div>
-
-        <div className="space-y-1 pt-3.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-sans text-[15px] font-medium leading-snug text-espresso transition-colors group-hover:text-terracotta-dark md:text-[16px]">
-              {product.title}
-            </h3>
-            <span className="shrink-0 font-sans text-[15px] font-semibold tabular-nums text-espresso">
-              {formatPrice(product.price, currencySymbol)}
-            </span>
-          </div>
-          {product.material && (
-            <p className="line-clamp-1 text-[13px] text-muted">
-              {product.material}
-            </p>
-          )}
-        </div>
       </Link>
 
-      {!isSoldOut && (
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.98 }}
-          onClick={handleQuickAdd}
-          aria-label={`Quick add ${product.title} to bag`}
-          className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-medium text-espresso transition-colors hover:border-espresso hover:bg-sand cursor-pointer"
+      <div className="flex items-start justify-between gap-3 pt-4">
+        <Link
+          href={`/product/${product.slug}`}
+          className="min-w-0 flex-1 space-y-1 focus:outline-none"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            {added ? (
-              <motion.span
-                key="added"
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16, ease: ARTISAN_EASE }}
-                className="inline-flex items-center gap-1 text-sage-dark"
-              >
-                <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                Added
-              </motion.span>
-            ) : (
-              <motion.span
-                key="add"
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16, ease: ARTISAN_EASE }}
-                className="inline-flex items-center gap-1.5"
-              >
-                <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.5} />
-                Add to Bag
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.button>
-      )}
+          <h3 className="truncate font-serif text-[19px] font-medium leading-snug text-[#2A1F1B] transition-colors group-hover:text-[#A65138]">
+            {product.title}
+          </h3>
+          <p className="font-sans text-[12px] font-medium tracking-[0.14em] tabular-nums text-[#675950]">
+            {formatPrice(product.price, currencySymbol)}
+          </p>
+        </Link>
+
+        {!isSoldOut && (
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={handleQuickAdd}
+            aria-label={`Quick add ${product.title} to bag`}
+            className={[
+              "inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer",
+              added
+                ? "border-[#1E3A2F] bg-[#1E3A2F] px-3 text-[#F7F2EA]"
+                : "w-9 border-[#E3D8C8] bg-[#FBF8F3] text-[#2A1F1B] hover:border-[#2A1F1B] hover:bg-[#2A1F1B] hover:text-[#F7F2EA]",
+            ].join(" ")}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {added ? (
+                <motion.span
+                  key="added"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.16, ease: ARTISAN_EASE }}
+                  className="inline-flex items-center gap-1"
+                >
+                  <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                  <span>Added</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="plus"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.16, ease: ARTISAN_EASE }}
+                  className="inline-flex items-center justify-center"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={1.6} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        )}
+      </div>
     </div>
   );
 }

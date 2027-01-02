@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import ProductDetailClient from "@/components/shop/ProductDetailClient";
-import { getProductBySlug, getSiteSettings } from "@/lib/storefront-data";
+import {
+  getActiveProducts,
+  getProductBySlug,
+  getSiteSettings,
+} from "@/lib/storefront-data";
 
 export const dynamic = "force-dynamic";
 
@@ -25,14 +29,23 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
-  const [product, settings] = await Promise.all([
+  const [product, settings, allProducts] = await Promise.all([
     getProductBySlug(slug),
     getSiteSettings(),
+    getActiveProducts(),
   ]);
 
   if (!product) {
     notFound();
   }
 
-  return <ProductDetailClient product={product} settings={settings} />;
+  const relatedProducts = allProducts.filter((p) => p.slug !== product.slug);
+
+  return (
+    <ProductDetailClient
+      product={product}
+      settings={settings}
+      relatedProducts={relatedProducts}
+    />
+  );
 }

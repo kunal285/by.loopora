@@ -91,9 +91,16 @@ export default function CartDrawer({ settings }) {
           <div className="space-y-5">
             {/* Free shipping progress */}
             <div className="rounded-xl border border-line bg-surface p-3.5">
-              <p className="text-[13px] text-espresso">
+              <p
+                className={[
+                  "text-[13px]",
+                  remainingForFree === 0
+                    ? "font-medium text-sage-dark"
+                    : "text-espresso",
+                ].join(" ")}
+              >
                 {remainingForFree === 0
-                  ? "Complimentary studio shipping unlocked."
+                  ? "Complimentary shipping unlocked!"
                   : `Add ${formatPrice(
                       remainingForFree,
                       currencySymbol
@@ -125,7 +132,7 @@ export default function CartDrawer({ settings }) {
                     <Link
                       href={`/product/${item.slug}`}
                       onClick={closeCart}
-                      className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-sand"
+                      className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl border border-line/80 bg-[#f6f1ea]"
                     >
                       {item.imageUrl ? (
                         <Image
@@ -133,10 +140,10 @@ export default function CartDrawer({ settings }) {
                           alt={item.title}
                           fill
                           sizes="80px"
-                          className="object-cover"
+                          className="object-cover object-center"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[11px] uppercase tracking-wider text-muted">
+                        <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-[0.14em] text-muted">
                           loopora
                         </div>
                       )}
@@ -209,35 +216,36 @@ export default function CartDrawer({ settings }) {
             </ul>
           </div>
 
-          <div className="space-y-3 border-t border-line pt-4">
+          <div className="space-y-3 border-t border-[#E3D8C8] pt-5">
             <div className="flex items-center justify-between">
-              <span className="text-[14px] text-muted">Subtotal</span>
+              <span className="text-[12px] uppercase tracking-[0.14em] text-[#675950]">
+                Subtotal
+              </span>
               <AnimatedNumber
                 value={subtotal}
                 formatted={formatPrice(subtotal, currencySymbol)}
-                className="text-[18px] font-semibold text-espresso"
+                className="font-serif text-[22px] font-medium text-[#2A1F1B]"
               />
             </div>
-            <p className="text-[12px] text-muted">
-              Order directly on WhatsApp or continue to studio checkout.
+            <p className="text-[12px] text-[#675950]">
+              Pay securely via Razorpay or confirm your order on WhatsApp.
             </p>
+            <Link
+              href="/checkout"
+              onClick={closeCart}
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2A1F1B] px-7 py-4 text-[13px] font-medium uppercase tracking-[0.12em] text-[#F7F2EA] transition-colors hover:bg-[#3f2f29]"
+            >
+              Pay with Razorpay · {formatPrice(totalAmount, currencySymbol)}
+            </Link>
             <a
               href={buildWhatsAppUrl(settings?.whatsappNumber, whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-terracotta-dark px-7 py-3.5 text-[14px] font-medium text-cream transition-colors hover:bg-[#91432c]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3A2F] px-7 py-4 text-[13px] font-medium uppercase tracking-[0.12em] text-[#F7F2EA] transition-colors hover:bg-[#172d24]"
             >
-              <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
-              Buy Now on WhatsApp · {formatPrice(totalAmount, currencySymbol)}
+              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
+              Order via WhatsApp
             </a>
-            <Button
-              href="/checkout"
-              onClick={closeCart}
-              variant="secondary"
-              className="w-full"
-            >
-              Checkout on Website
-            </Button>
           </div>
         </div>
       )}

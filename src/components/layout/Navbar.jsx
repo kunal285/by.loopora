@@ -15,7 +15,6 @@ import BrandLogo from "@/components/ui/BrandLogo";
 import ThreadProgress from "@/components/motion/ThreadProgress";
 import {
   ARTISAN_EASE,
-  DURATION,
   SOFT_SPRING,
   TAP_SCALE,
   backdropVariants,
@@ -80,19 +79,17 @@ export default function Navbar({ brandName = "loopora" }) {
   };
 
   return (
-    <header
-      className={[
-        "sticky top-0 z-40 border-b border-line transition-colors duration-300",
-        scrolled
-          ? "bg-cream/92 backdrop-blur-md shadow-[var(--shadow-warm)]"
-          : "bg-cream/85 backdrop-blur-sm",
-      ].join(" ")}
-    >
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-4 pt-3 pb-1 pointer-events-none">
+      <div
+        className={[
+          "pointer-events-auto relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 overflow-hidden rounded-full border border-[#E3D8C8] px-4 sm:h-16 sm:px-6 backdrop-blur-lg transition-colors duration-300",
+          scrolled ? "bg-[#F7F2EA]/92" : "bg-[#F7F2EA]/80",
+        ].join(" ")}
+      >
         {/* Left: Brand Logo Lockup */}
         <BrandLogo
           variant="lockup"
-          size="md"
+          size="sm"
           tone="dark"
           brandName={brandName}
           priority
@@ -113,10 +110,10 @@ export default function Navbar({ brandName = "loopora" }) {
                 key={link.label}
                 href={link.href}
                 className={[
-                  "relative py-1 text-[14px] tracking-[0.02em] transition-colors",
+                  "relative py-1 text-[13px] uppercase tracking-[0.12em] transition-colors",
                   active
                     ? "font-medium text-terracotta-dark"
-                    : "text-espresso/85 hover:text-espresso",
+                    : "text-espresso/80 hover:text-espresso",
                 ].join(" ")}
               >
                 {link.label}
@@ -133,7 +130,7 @@ export default function Navbar({ brandName = "loopora" }) {
         </nav>
 
         {/* Right: Inline Expanding Search, Bag & Mobile Menu */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <AnimatePresence initial={false}>
             {searchOpen ? (
               <motion.form
@@ -141,7 +138,7 @@ export default function Navbar({ brandName = "loopora" }) {
                 layoutId="navbar-search-pill"
                 transition={SOFT_SPRING}
                 onSubmit={handleSearchSubmit}
-                className="absolute inset-x-4 top-1/2 z-20 flex -translate-y-1/2 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 shadow-[var(--shadow-warm)] md:static md:inset-auto md:w-64 md:translate-y-0 md:shadow-none"
+                className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center gap-2 rounded-full border border-[#E3D8C8] bg-[#FBF8F3] px-3.5 py-1.5 md:static md:inset-auto md:w-60 md:translate-y-0"
               >
                 <Search
                   className="h-4 w-4 shrink-0 text-terracotta-dark"
@@ -158,10 +155,10 @@ export default function Navbar({ brandName = "loopora" }) {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search pieces..."
-                    aria-label="Search pieces"
+                    placeholder="Search blooms..."
+                    aria-label="Search blooms"
                     autoFocus
-                    className="w-full bg-transparent text-[14px] text-espresso placeholder:text-muted/60 focus:outline-none"
+                    className="w-full bg-transparent text-[13px] text-espresso placeholder:text-muted/65 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -181,10 +178,10 @@ export default function Navbar({ brandName = "loopora" }) {
                 type="button"
                 whileTap={{ scale: TAP_SCALE }}
                 onClick={() => setSearchOpen(true)}
-                aria-label="Search pieces"
+                aria-label="Search blooms"
                 className="rounded-full p-2 text-espresso hover:bg-sand cursor-pointer"
               >
-                <Search className="h-5 w-5" strokeWidth={1.5} />
+                <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </motion.button>
             )}
           </AnimatePresence>
@@ -194,9 +191,9 @@ export default function Navbar({ brandName = "loopora" }) {
             whileTap={{ scale: TAP_SCALE }}
             onClick={openCart}
             aria-label={`Open shopping bag (${itemCount} items)`}
-            className="relative flex items-center gap-1.5 rounded-full px-3 py-2 text-espresso transition-colors hover:bg-sand cursor-pointer"
+            className="relative flex items-center gap-1.5 rounded-full px-2.5 py-2 text-espresso transition-colors hover:bg-sand cursor-pointer"
           >
-            <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
+            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
             <AnimatePresence mode="popLayout">
               {itemCount > 0 && (
                 <motion.span
@@ -205,7 +202,7 @@ export default function Navbar({ brandName = "loopora" }) {
                   animate={{ scale: [1, 1.25, 1] }}
                   exit={{ scale: 0.7, opacity: 0 }}
                   transition={{ duration: 0.3, ease: ARTISAN_EASE }}
-                  className="flex h-5 min-w-5 items-center justify-center rounded-full bg-terracotta-dark px-1.5 text-[11px] font-semibold tabular-nums text-cream"
+                  className="flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1.5 text-[10px] font-semibold tabular-nums text-cream"
                 >
                   {itemCount}
                 </motion.span>
@@ -223,15 +220,15 @@ export default function Navbar({ brandName = "loopora" }) {
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </motion.button>
         </div>
+
+        {/* Scroll-driven terracotta thread progress bar tucked along bottom edge */}
+        <ThreadProgress />
       </div>
 
-      {/* Scroll-driven terracotta thread progress bar */}
-      <ThreadProgress />
-
-      {/* Mobile Navigation Drawer (slides from right) */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end md:hidden">
+          <div className="pointer-events-auto fixed inset-0 z-50 flex justify-end md:hidden">
             <motion.div
               key="mobile-backdrop"
               variants={backdropVariants}
@@ -239,7 +236,7 @@ export default function Navbar({ brandName = "loopora" }) {
               animate="visible"
               exit="exit"
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-espresso/30 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-espresso/40 backdrop-blur-[2px]"
               aria-hidden="true"
             />
             <motion.nav
@@ -248,11 +245,11 @@ export default function Navbar({ brandName = "loopora" }) {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="relative z-10 flex h-full w-72 flex-col justify-between border-l border-line bg-cream p-6 shadow-[var(--shadow-warm)]"
+              className="relative z-10 flex h-full w-72 flex-col justify-between border-l border-[#E3D8C8] bg-[#F7F2EA] p-6"
               aria-label="Mobile navigation"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-line pb-4">
+                <div className="flex items-center justify-between border-b border-[#E3D8C8] pb-4">
                   <BrandLogo
                     variant="lockup"
                     size="sm"
@@ -273,7 +270,7 @@ export default function Navbar({ brandName = "loopora" }) {
                   variants={staggerContainer(0.06, 0.08)}
                   initial="hidden"
                   animate="visible"
-                  className="mt-6 flex flex-col gap-4"
+                  className="mt-8 flex flex-col gap-5"
                 >
                   {NAV_LINKS.map((link) => {
                     const active =
@@ -286,9 +283,9 @@ export default function Navbar({ brandName = "loopora" }) {
                           href={link.href}
                           onClick={() => setMobileOpen(false)}
                           className={[
-                            "relative inline-block pb-1 font-serif text-[22px] transition-colors",
+                            "relative inline-block pb-1 font-serif text-[26px] transition-colors",
                             active
-                              ? "text-terracotta-dark"
+                              ? "italic text-terracotta-dark"
                               : "text-espresso hover:text-terracotta-dark",
                           ].join(" ")}
                         >
@@ -306,8 +303,8 @@ export default function Navbar({ brandName = "loopora" }) {
                   })}
                 </motion.div>
               </div>
-              <div className="border-t border-line pt-4 text-[13px] text-muted">
-                Small-batch handmade pieces, crafted loop by loop.
+              <div className="border-t border-[#E3D8C8] pt-4 text-[12px] uppercase tracking-[0.12em] text-muted">
+                Handmade crochet blooms
               </div>
             </motion.nav>
           </div>

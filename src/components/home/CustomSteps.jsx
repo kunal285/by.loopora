@@ -8,30 +8,30 @@ import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 const STEPS = [
   {
     number: "01",
-    title: "Pick a style",
+    title: "Pick a bloom style",
     description:
-      "Start with any existing loopora silhouette—totes, coasters, pouches, or wearables—or share an inspiration photo.",
+      "Start with any loopora silhouette—flower pots, single stems, or custom bouquets—or share an inspiration photo.",
   },
   {
     number: "02",
-    title: "Choose colors",
+    title: "Choose yarn colors",
     description:
-      "Select from our earth-toned yarn library—terracotta, oat, espresso, dried sage—or request a custom palette.",
+      "Select from our warm yarn palette—sunny yellow, classic red, blush pink, oat, or sage—or request a custom shade.",
   },
   {
     number: "03",
-    title: "Hand-finished",
+    title: "Hand-crocheted",
     description:
-      "Your piece is crocheted to order, wet-blocked for structure, and packed with care notes in plastic-free wrapping.",
+      "Each petal and leaf is crocheted to order with soft cotton yarn, shaped on a flexible stem, and packed gift-ready.",
   },
 ];
 
 export default function CustomSteps() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
-      <Reveal className="mb-10 flex flex-col items-start justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-end">
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      <Reveal className="mb-12 flex flex-col items-start justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
             Bespoke Commissions
           </p>
           <h2 className="mt-1 font-serif text-[28px] font-medium leading-[1.2] text-espresso md:text-[36px]">

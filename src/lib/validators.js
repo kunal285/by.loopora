@@ -6,7 +6,32 @@ export const PRODUCT_STATUSES = [
   "sold-out",
 ];
 
+export const PAYMENT_METHODS = ["RAZORPAY", "WHATSAPP_UPI", "WHATSAPP_COD", "WHATSAPP"];
+
+export const PAYMENT_STATUSES = [
+  "PENDING",
+  "WHATSAPP_PENDING",
+  "PAID",
+  "COD_CONFIRMED",
+  "FAILED",
+  "CANCELLED",
+];
+
+export const FULFILLMENT_STATUSES = [
+  "UNFULFILLED",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+];
+
 export const ORDER_STATUSES = [
+  "PENDING",
+  "WHATSAPP_PENDING",
+  "PAID",
+  "COD_CONFIRMED",
+  "FAILED",
+  "CANCELLED",
   "pending",
   "confirmed",
   "crafting",

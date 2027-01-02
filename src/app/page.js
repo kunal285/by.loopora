@@ -1,80 +1,98 @@
 import { Suspense } from "react";
 import nextDynamic from "next/dynamic";
 import Hero from "@/components/home/Hero";
+import BrandTicker from "@/components/home/BrandTicker";
 import {
-  CategoryStripSkeleton,
   ProductGridSkeleton,
   SectionBlockSkeleton,
 } from "@/components/ui/Skeleton";
-import {
-  getActiveCategories,
-  getActiveProducts,
-  getSiteSettings,
-} from "@/lib/storefront-data";
+import { getActiveProducts, getSiteSettings } from "@/lib/storefront-data";
 
 export const dynamic = "force-dynamic";
 
-const CategoryStrip = nextDynamic(
-  () => import("@/components/home/CategoryStrip"),
-  { loading: () => <CategoryStripSkeleton /> }
+const EditorialSpotlight = nextDynamic(
+  () => import("@/components/home/EditorialSpotlight"),
+  { loading: () => <SectionBlockSkeleton heightClass="h-96" /> }
 );
+const HorizontalShowcase = nextDynamic(
+  () => import("@/components/home/HorizontalShowcase"),
+  { loading: () => <SectionBlockSkeleton heightClass="h-80" /> }
+);
+const StoryReveal = nextDynamic(() => import("@/components/home/StoryReveal"));
 const FeaturedGrid = nextDynamic(
   () => import("@/components/home/FeaturedGrid"),
   {
     loading: () => (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <ProductGridSkeleton count={3} />
       </div>
     ),
   }
 );
-const StoryBand = nextDynamic(() => import("@/components/home/StoryBand"), {
-  loading: () => <SectionBlockSkeleton heightClass="h-80" />,
-});
 const CustomSteps = nextDynamic(() => import("@/components/home/CustomSteps"), {
   loading: () => <SectionBlockSkeleton heightClass="h-64" />,
 });
 const InstagramStrip = nextDynamic(
   () => import("@/components/home/InstagramStrip"),
-  { loading: () => <SectionBlockSkeleton heightClass="h-48" /> }
+  { loading: () => <SectionBlockSkeleton heightClass="h-72" /> }
 );
 
-async function CategoryStripSection() {
-  const categories = await getActiveCategories();
-  return <CategoryStrip categories={categories} />;
-}
-
-async function FeaturedGridSection({ currencySymbol }) {
-  const featuredProducts = await getActiveProducts({ featuredOnly: true });
-  return (
-    <FeaturedGrid products={featuredProducts} currencySymbol={currencySymbol} />
-  );
-}
-
 export default async function HomePage() {
-  const settings = await getSiteSettings();
+  const [settings, featuredProducts] = await Promise.all([
+    getSiteSettings(),
+    getActiveProducts({ featuredOnly: true }),
+  ]);
   const currencySymbol = settings.currencySymbol || "₹";
+
+  const heroSlides = featuredProducts
+    .filter((p) => p.images?.[0]?.url)
+    .slice(0, 4)
+    .map((p) => ({
+      imageUrl: p.images[0].url,
+      title: p.title,
+      eyebrow:
+        p.categorySlug === "crochet-pots" ? "Crochet Pots" : "Single Stems",
+      href: `/product/${p.slug}`,
+    }));
+
+  const spotlightProduct =
+    featuredProducts.find((p) => p.slug === "sunflower-pot") ||
+    featuredProducts.find((p) => p.slug === "rose-pot") ||
+    featuredProducts[0];
 
   return (
     <>
-      <Hero settings={settings} />
+      <Hero settings={settings} slides={heroSlides} />
 
-      <Suspense fallback={<CategoryStripSkeleton />}>
-        <CategoryStripSection />
-      </Suspense>
+      <BrandTicker />
+
+      <EditorialSpotlight
+        product={spotlightProduct}
+        currencySymbol={currencySymbol}
+      />
+
+      <HorizontalShowcase
+        products={featuredProducts}
+        currencySymbol={currencySymbol}
+      />
+
+      <StoryReveal />
 
       <Suspense
         fallback={
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <ProductGridSkeleton count={3} />
           </div>
         }
       >
-        <FeaturedGridSection currencySymbol={currencySymbol} />
+        <FeaturedGrid
+          products={featuredProducts}
+          currencySymbol={currencySymbol}
+        />
       </Suspense>
 
-      <StoryBand settings={settings} />
       <CustomSteps />
+
       <InstagramStrip settings={settings} />
     </>
   );

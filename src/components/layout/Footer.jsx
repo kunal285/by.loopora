@@ -67,8 +67,8 @@ export default function Footer({ settings }) {
               subtext="crochet blooms"
             />
             <p className="max-w-xs text-[14px] leading-relaxed text-cream/75">
-              Small-batch handmade fiber & crochet pieces crafted loop by loop
-              in warm, natural tones.
+              Small-batch handmade crochet blooms and custom flower arrangements
+              crafted loop by loop in soft cotton yarn.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -270,9 +270,26 @@ export default function Footer({ settings }) {
             © {new Date().getFullYear()} {brandName} (@
             {instagramHandle.replace(/^@/, "")}). Handcrafted in small batches.
           </p>
-          <Link href="/admin" className="transition-colors hover:text-cream">
-            Studio Admin
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-cream/75">
+            <span className="rounded-full border border-cream/20 px-2.5 py-0.5">
+              Razorpay
+            </span>
+            <span className="rounded-full border border-cream/20 px-2.5 py-0.5">
+              UPI
+            </span>
+            <span className="rounded-full border border-cream/20 px-2.5 py-0.5">
+              Cards
+            </span>
+            <span className="rounded-full border border-cream/20 px-2.5 py-0.5">
+              WhatsApp Order
+            </span>
+            <Link
+              href="/admin"
+              className="ml-2 transition-colors hover:text-cream"
+            >
+              Studio Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

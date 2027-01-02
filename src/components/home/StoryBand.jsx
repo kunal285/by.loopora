@@ -5,6 +5,7 @@ import Link from "next/link";
 import BrandLogo from "@/components/ui/BrandLogo";
 import ParallaxFrame from "@/components/motion/ParallaxFrame";
 import StitchLine from "@/components/motion/StitchLine";
+import AnimatedCounter from "@/components/motion/AnimatedCounter";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 
 export default function StoryBand({ settings }) {
@@ -16,7 +17,7 @@ export default function StoryBand({ settings }) {
   const storyImageUrl = settings?.storyImageUrl;
 
   return (
-    <section className="my-12 border-y border-line bg-sand py-16 md:py-24">
+    <section className="my-16 border-y border-line bg-linen/70 py-20 md:my-24 md:py-28">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div className="lg:col-span-6">
           <ParallaxFrame
@@ -70,21 +71,29 @@ export default function StoryBand({ settings }) {
           </StaggerItem>
 
           <StaggerItem>
-            <div className="grid grid-cols-2 gap-6 border-t border-line pt-5">
+            <div className="grid grid-cols-3 gap-4 border-t border-line pt-5">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
-                  Materials
+                <p className="font-serif text-[24px] font-medium text-espresso md:text-[28px]">
+                  <AnimatedCounter target={100} suffix="%" />
                 </p>
-                <p className="mt-1 text-[14px] font-medium text-espresso">
-                  Combed cotton & linen cords
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  Hand-Crocheted
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
-                  Made-to-Order Lead Time
+                <p className="font-serif text-[24px] font-medium text-espresso md:text-[28px]">
+                  <AnimatedCounter target={5} suffix=" Days" />
                 </p>
-                <p className="mt-1 text-[14px] font-medium text-espresso">
-                  5–12 studio days
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  Studio Lead Time
+                </p>
+              </div>
+              <div>
+                <p className="font-serif text-[24px] font-medium text-espresso md:text-[28px]">
+                  <AnimatedCounter target={6} suffix="+" />
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  Signature Blooms
                 </p>
               </div>
             </div>

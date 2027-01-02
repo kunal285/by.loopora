@@ -203,12 +203,12 @@ export default function CustomOrderClient({ settings }) {
 
       <Textarea
         id="req-notes"
-        label="Piece Style, Size & Details"
+        label="Bloom Style, Bouquet Size & Details"
         required
         rows={4}
         value={sizeOrNotes}
         onChange={(e) => setSizeOrNotes(e.target.value)}
-        placeholder="Describe the item you have in mind, approximate dimensions, strap drop, or gifting occasion..."
+        placeholder="Describe your flower pot or bouquet idea, stem count, wrapping style, or gifting occasion..."
       />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

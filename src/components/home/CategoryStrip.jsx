@@ -13,11 +13,11 @@ export default function CategoryStrip({ categories = [] }) {
   return (
     <section
       id="collections"
-      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 sm:px-6 md:py-16 lg:px-8"
+      className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-24 lg:px-8"
     >
-      <Reveal className="mb-8 flex items-end justify-between gap-4 border-b border-line pb-4">
+      <Reveal className="mb-10 flex items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
             Collections
           </p>
           <h2 className="mt-1 font-serif text-[28px] font-medium leading-[1.2] text-espresso md:text-[36px]">

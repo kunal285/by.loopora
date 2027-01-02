@@ -2,23 +2,23 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { TAP_SCALE } from "@/lib/motion-config";
+import { ARTISAN_EASE, TAP_SCALE } from "@/lib/motion-config";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-terracotta-dark text-cream hover:bg-[#91432c] border border-transparent",
+    "bg-terracotta-dark text-cream hover:bg-[#91432c] border border-transparent shadow-[0_8px_20px_-10px_rgb(166_81_56_/_0.45)]",
   secondary:
-    "bg-transparent text-espresso border border-espresso hover:bg-sand",
+    "bg-transparent text-espresso border border-espresso/85 hover:bg-linen hover:border-espresso",
   subtle:
-    "bg-sand text-espresso border border-line hover:bg-[#e5dacb]",
+    "bg-linen text-espresso border border-line hover:bg-sand",
   ghost:
-    "bg-transparent text-espresso hover:bg-sand/70 border border-transparent",
+    "bg-transparent text-espresso hover:bg-linen border border-transparent",
 };
 
 const SIZE_CLASSES = {
-  sm: "px-4 py-2 text-[13px]",
-  md: "px-7 py-3.5 text-[14px]",
-  lg: "px-8 py-4 text-[15px]",
+  sm: "px-4 py-2 text-[12px] tracking-[0.06em]",
+  md: "px-7 py-3.5 text-[13px] tracking-[0.05em]",
+  lg: "px-8 py-4 text-[14px] tracking-[0.05em]",
 };
 
 export default function Button({
@@ -32,7 +32,7 @@ export default function Button({
   ...props
 }) {
   const classes = [
-    "inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium tracking-wide transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+    "group/button inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
     className,
@@ -50,7 +50,9 @@ export default function Button({
     <motion.button
       type={type}
       disabled={disabled}
+      whileHover={disabled ? undefined : { y: -1 }}
       whileTap={disabled ? undefined : { scale: TAP_SCALE }}
+      transition={{ duration: 0.22, ease: ARTISAN_EASE }}
       className={classes}
       {...props}
     >

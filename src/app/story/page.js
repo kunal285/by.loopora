@@ -76,12 +76,12 @@ export default async function StoryPage() {
             01 · Fibers
           </p>
           <h2 className="font-serif text-[28px] font-medium text-espresso">
-            Thoughtful Materials
+            Thoughtful Yarns
           </h2>
           <p className="text-[15px] leading-[1.65] text-muted">
-            We work primarily with 4-ply combed cotton cords, mercerized organic
-            cotton, and cotton-linen blends chosen for tactile structure and
-            longevity without synthetic sheen.
+            We work with soft cotton yarns, wire-supported flexible stems, and
+            cozy knitted pots chosen for crisp petal definition and lasting
+            warmth without plastic shine.
           </p>
         </div>
 

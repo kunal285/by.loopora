@@ -11,7 +11,7 @@ export const TAP_SCALE = 0.97;
 
 export const VIEWPORT_CONFIG = {
   once: true,
-  amount: 0.1,
+  amount: 0.2,
 };
 
 export const DURATION = {

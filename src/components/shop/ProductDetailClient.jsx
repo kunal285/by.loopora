@@ -6,6 +6,9 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check, MessageCircle, Palette, ShoppingBag } from "lucide-react";
 import ProductGallery from "@/components/shop/ProductGallery";
+import ProductCard from "@/components/shop/ProductCard";
+import InfiniteMarquee from "@/components/motion/InfiniteMarquee";
+import Reveal from "@/components/motion/Reveal";
 import Badge from "@/components/ui/Badge";
 
 const CustomizeDrawer = dynamic(
@@ -17,7 +20,11 @@ import { useCart } from "@/context/CartContext";
 import { ARTISAN_EASE } from "@/lib/motion-config";
 import { buildWhatsAppUrl, formatPrice, formatStatusLabel } from "@/lib/utils";
 
-export default function ProductDetailClient({ product, settings }) {
+export default function ProductDetailClient({
+  product,
+  settings,
+  relatedProducts = [],
+}) {
   const { addItem } = useCart();
   const [selectedColor, setSelectedColor] = useState(
     product.colorOptions?.[0] || ""
@@ -227,6 +234,42 @@ export default function ProductDetailClient({ product, settings }) {
         product={product}
         settings={settings}
       />
+
+      {/* Related Pieces Auto-Scrolling Carousel */}
+      {relatedProducts.length > 0 && (
+        <section className="mt-20 border-t border-line pt-14">
+          <Reveal className="mb-8 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.10em] text-muted">
+                More from the Studio
+              </p>
+              <h2 className="mt-1 font-serif text-[28px] font-medium text-espresso md:text-[34px]">
+                Related Pieces
+              </h2>
+            </div>
+            <Link
+              href="/shop"
+              className="border-b border-espresso pb-1 text-[14px] font-medium text-espresso transition-colors hover:border-terracotta-dark hover:text-terracotta-dark"
+            >
+              View all
+            </Link>
+          </Reveal>
+
+          <InfiniteMarquee speedSeconds={38} pauseOnHover>
+            {relatedProducts.map((rel) => (
+              <div
+                key={rel.id || rel.slug}
+                className="w-[240px] shrink-0 pr-5 sm:w-[270px]"
+              >
+                <ProductCard
+                  product={rel}
+                  currencySymbol={currencySymbol}
+                />
+              </div>
+            ))}
+          </InfiniteMarquee>
+        </section>
+      )}
     </div>
   );
 }
