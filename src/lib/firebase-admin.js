@@ -13,6 +13,35 @@ export function isFirebaseAdminConfigured() {
   );
 }
 
+function normalizePrivateKey(input) {
+  if (!input || typeof input !== "string") return "";
+
+  let key = input.trim();
+
+  // Strip surrounding single or double quotes if pasted with quotes in Vercel UI
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1).trim();
+  }
+
+  // Handle single- and double-escaped newlines (e.g. \\n or \n)
+  key = key.replace(/\\+n/g, "\n").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+  // Reconstruct standard PEM line breaks if the key was collapsed onto one line
+  if (
+    key.includes("-----BEGIN PRIVATE KEY-----") &&
+    !key.includes("-----BEGIN PRIVATE KEY-----\n")
+  ) {
+    key = key
+      .replace("-----BEGIN PRIVATE KEY-----", "-----BEGIN PRIVATE KEY-----\n")
+      .replace("-----END PRIVATE KEY-----", "\n-----END PRIVATE KEY-----");
+  }
+
+  return key;
+}
+
 function initAdminApp() {
   if (!isFirebaseAdminConfigured()) {
     return null;
@@ -29,8 +58,13 @@ function initAdminApp() {
       return existingApps[0];
     }
 
-    const rawKey = process.env.FIREBASE_PRIVATE_KEY.replace(/^["']|["']$/g, "");
-    const privateKey = rawKey.replace(/\\n/g, "\n");
+    const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
+    if (!privateKey.includes("BEGIN PRIVATE KEY")) {
+      console.warn(
+        "Firebase Admin disabled: FIREBASE_PRIVATE_KEY is missing a valid PEM header."
+      );
+      return null;
+    }
 
     const adminApp = initializeApp({
       credential: cert({
